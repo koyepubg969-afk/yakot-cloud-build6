@@ -1,806 +1,587 @@
-
 <!DOCTYPE html>
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YaKot App Builder V12</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YaKot App Builder V7</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:#e8eefc;
- font-family:Arial,sans-serif
-}
-header{
- background:#151e35;padding:15px;
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap;
- border-bottom:1px solid #293653
-}
-.logo{font-size:19px;font-weight:bold;color:#52c8ff}
-button,select,input,textarea{
- font:inherit
-}
-button{
- background:#2563eb;color:white;border:0;
- border-radius:7px;padding:9px 12px;
- cursor:pointer;margin:3px
-}
-button:hover{filter:brightness(1.15)}
-button.danger{background:#dc3545}
-button.gray{background:#334155}
-button.green{background:#168653}
-input,select,textarea{
- background:#111b30;color:white;
- border:1px solid #344563;border-radius:7px;
- padding:10px;width:100%;outline:none
-}
-input:focus,textarea:focus{border-color:#38bdf8}
-.layout{
- display:grid;grid-template-columns:230px 1fr;
- min-height:calc(100vh - 65px)
-}
-.sidebar{
- background:#111a2d;padding:12px;
- border-right:1px solid #293653
-}
-.panel-title{
- color:#8fa9d4;font-size:12px;
- margin:16px 5px 8px
-}
-.file{
- padding:10px;border-radius:6px;
- cursor:pointer;margin:3px 0;
- overflow-wrap:anywhere
-}
-.file.active,.file:hover{background:#263b61}
-.main{padding:12px;min-width:0}
-.toolbar{
- display:flex;gap:5px;flex-wrap:wrap;
- margin-bottom:10px
-}
-.tabs{display:flex;gap:5px;flex-wrap:wrap}
-.tab{
- background:#1b2944;padding:9px 14px;
- border-radius:7px 7px 0 0;cursor:pointer
-}
+body{margin:0;background:#0f172a;color:white;font-family:Arial}
+header{padding:16px;text-align:center;background:#172554;font-size:21px;font-weight:bold}
+.toolbar,.actions{display:flex;gap:7px;flex-wrap:wrap;padding:8px}
+button{border:0;border-radius:7px;background:#2563eb;color:white;padding:10px;font-weight:bold}
+button:active{opacity:.7}
+.workspace{max-width:750px;margin:auto;padding:12px}
+.panel{background:#1e293b;border-radius:10px;padding:13px;margin-bottom:12px}
+input,select{width:100%;padding:10px;margin:6px 0 12px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px}
+label{font-size:13px;color:#cbd5e1}
+#canvas{background:white;color:#111827;min-height:300px;padding:12px;border-radius:8px}
+.component{padding:8px;margin:6px 0;border:1px dashed transparent;overflow-wrap:anywhere}
+.component.selected{border:2px solid #2563eb;background:#dbeafe}
+.component img{max-width:100%}
+.component button,.component input{pointer-events:none}
+.tabs{display:flex;gap:6px;overflow:auto}
+.tab{background:#475569;white-space:nowrap}
 .tab.active{background:#2563eb}
-.editor-box{
- display:grid;grid-template-columns:42px 1fr;
- background:#080d19;border:1px solid #30405e;
- border-radius:0 8px 8px 8px;overflow:hidden;
- min-height:340px
-}
-.lines{
- color:#64748b;text-align:right;
- padding:12px 8px;white-space:pre;
- background:#101a2d;overflow:hidden;
- font:13px/1.55 monospace
-}
-#editor{
- min-height:340px;border:0;border-radius:0;
- resize:vertical;background:#080d19;
- font:13px/1.55 monospace;
- white-space:pre;overflow:auto;
- tab-size:2
-}
-.card{
- background:#141f35;border:1px solid #293b5b;
- border-radius:10px;padding:14px;margin:12px 0
-}
-.card h3{margin-top:0}
-.grid2{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px
-}
-iframe{
- width:100%;height:420px;
- background:white;border:1px solid #40516e;
- border-radius:8px
-}
-.preview-mobile{
- max-width:390px;margin:auto
-}
-.status{color:#91a9ce;font-size:12px;margin-top:8px}
-.hidden{display:none!important}
-#console{
- background:#050912;color:#9fe6a0;
- padding:12px;border-radius:8px;
- height:140px;overflow:auto;
- font:12px monospace;white-space:pre-wrap
-}
-.history-item{
- padding:10px;border-bottom:1px solid #293653;
- font-size:13px
-}
-small{color:#9badc9}
-@media(max-width:700px){
- .layout{grid-template-columns:1fr}
- .sidebar{border-right:0;border-bottom:1px solid #293653}
- .file-list{
-  display:flex;overflow-x:auto;gap:5px
- }
- .file{white-space:nowrap}
- .grid2{grid-template-columns:1fr}
- iframe{height:350px}
-}
+.small{font-size:12px;color:#94a3b8}
+.actions button{flex:1}
+#preview{display:none;background:white;color:#111827;padding:15px;border-radius:8px;min-height:300px}
+#preview button{pointer-events:auto}
+hr{border-color:#334155}
 </style>
 </head>
-
 <body>
+<header>🚀 YaKot App Builder V7</header>
 
-<header>
- <div class="logo">⚡ YaKot App Builder V12</div>
- <div>
-  <button class="green" onclick="saveProject()">Save</button>
-  <button onclick="exportHTML()">Export HTML</button>
-  <button onclick="exportJSON()">Project JSON</button>
- </div>
-</header>
-
-<div class="layout">
-
-<aside class="sidebar">
-
- <div class="panel-title">PROJECT FILES</div>
- <div id="fileList" class="file-list"></div>
-
- <button onclick="newFile()">＋ New File</button>
- <button class="gray" onclick="renameFile()">Rename</button>
- <button class="danger" onclick="deleteFile()">Delete</button>
-
- <div class="panel-title">PROJECT TEMPLATES</div>
- <button class="gray" onclick="loadTemplate('blank')">Blank App</button>
- <button class="gray" onclick="loadTemplate('calculator')">Calculator</button>
- <button class="gray" onclick="loadTemplate('todo')">To-Do App</button>
- <button class="gray" onclick="loadTemplate('profile')">Profile App</button>
-
- <div class="panel-title">TOOLS</div>
- <button class="gray" onclick="showPage('aiPage')">🤖 AI Assistant</button>
- <button class="gray" onclick="showPage('buildPage')">☁ Cloud Build</button>
- <button class="gray" onclick="showPage('historyPage')">📋 Build History</button>
- <button class="gray" onclick="showPage('previewPage')">👁 Preview</button>
-
- <div class="status">YaKot V12 • FullPlus IDE</div>
-
-</aside>
-
-<main class="main">
-
-<!-- EDITOR PAGE -->
-<section id="editorPage">
-
- <div class="toolbar">
-  <button onclick="runPreview()">▶ Run</button>
-  <button class="gray" onclick="formatCode()">Format</button>
-  <button class="gray" onclick="downloadCurrent()">Download File</button>
-  <button class="gray" onclick="searchCode()">Search</button>
- </div>
-
- <div class="tabs" id="tabs"></div>
-
- <div class="editor-box">
-  <div id="lines" class="lines">1</div>
-  <textarea id="editor" spellcheck="false"
-   autocapitalize="off" autocomplete="off"
-   oninput="updateEditor()"
-   onscroll="syncLines()"
-   onkeydown="editorKeys(event)"
-   placeholder="Write your code here..."></textarea>
- </div>
-
- <div class="status" id="editorStatus">Ready</div>
-
- <div class="card">
-  <h3>🔍 Quick Search / Replace</h3>
-  <div class="grid2">
-   <input id="searchText" placeholder="Search text">
-   <input id="replaceText" placeholder="Replace with">
-  </div>
-  <button onclick="replaceAll()">Replace All</button>
- </div>
-
-</section>
-
-<!-- PREVIEW PAGE -->
-<section id="previewPage" class="hidden">
- <h3>👁 Live Preview</h3>
- <div class="toolbar">
-  <button onclick="runPreview()">Refresh</button>
-  <button class="gray" onclick="deviceMode('mobile')">Mobile</button>
-  <button class="gray" onclick="deviceMode('desktop')">Desktop</button>
- </div>
- <div id="previewWrap">
-  <iframe id="preview" sandbox="allow-scripts"></iframe>
- </div>
- <div class="status">Preview uses a sandboxed iframe.</div>
-</section>
-
-<!-- AI PAGE -->
-<section id="aiPage" class="hidden">
- <h3>🤖 AI Code Assistant</h3>
-
- <div class="card">
-  <h3>AI API Settings</h3>
-  <label>API URL</label>
-  <input id="aiUrl" placeholder="https://your-server.com/api/chat">
-  <br><br>
-  <label>API Key (optional)</label>
-  <input id="aiKey" type="password" placeholder="API key">
-  <br><br>
-  <label>Model (optional)</label>
-  <input id="aiModel" placeholder="Model name">
-  <p class="status">API endpoint must support the JSON request format described below.</p>
-  <button class="green" onclick="saveAISettings()">Save AI Settings</button>
- </div>
-
- <div class="card">
-  <h3>Describe what you want</h3>
-  <textarea id="aiPrompt" rows="5"
-   placeholder="ဥပမာ - Login App တစ်ခုရေးပေးပါ။"></textarea>
-  <button onclick="askAI()">✨ Generate Code</button>
-  <button class="gray" onclick="fixWithAI()">🛠 Fix Current Code</button>
-  <div id="aiStatus" class="status"></div>
- </div>
-
- <div class="card">
-  <h3>AI Result</h3>
-  <textarea id="aiResult" rows="12"
-   placeholder="AI code result..."></textarea>
-  <button class="green" onclick="applyAI()">Apply to Current File</button>
-  <button class="gray" onclick="copyAI()">Copy Result</button>
- </div>
-</section>
-
-<!-- BUILD PAGE -->
-<section id="buildPage" class="hidden">
- <h3>☁ Android Cloud Build Center</h3>
-
- <div class="card">
-  <h3>App Settings</h3>
-  <label>App Name</label>
-  <input id="appName" value="YaKot App">
-
-  <br><br>
-  <label>Package ID</label>
-  <input id="packageId" value="com.yakot.myapp">
-
-  <br><br>
-  <div class="grid2">
-   <div>
-    <label>Version</label>
-    <input id="version" value="1.0.0">
-   </div>
-   <div>
-    <label>Version Code</label>
-    <input id="versionCode" type="number" value="1">
-   </div>
-  </div>
-
-  <br>
-  <label>Orientation</label>
-  <select id="orientation">
-   <option value="portrait">Portrait</option>
-   <option value="landscape">Landscape</option>
-   <option value="unspecified">Unspecified</option>
-  </select>
- </div>
-
- <div class="card">
-  <h3>Cloud Server Settings</h3>
-  <label>Build API URL</label>
-  <input id="buildUrl"
-   placeholder="https://your-server.com/build">
-
-  <br><br>
-  <label>Bearer Token (optional)</label>
-  <input id="buildToken" type="password"
-   placeholder="Server token">
-
-  <p class="status">
-   Cloud Build အတွက် Android SDK, Gradle ပါဝင်သော
-   ကိုယ်ပိုင် Build Server လိုအပ်သည်။
-  </p>
- </div>
-
- <button class="green" onclick="cloudBuild()">🚀 Build APK</button>
- <button onclick="downloadAndroidSource()">Android Source JSON</button>
- <div id="buildStatus" class="status"></div>
-</section>
-
-<!-- HISTORY PAGE -->
-<section id="historyPage" class="hidden">
- <h3>📋 Build History</h3>
- <button class="danger" onclick="clearHistory()">Clear History</button>
- <div id="historyList" class="card"></div>
-</section>
-
-<!-- CONSOLE -->
-<div class="card">
- <h3>Developer Console</h3>
- <div id="console">YaKot V12 Console Ready.</div>
- <button class="gray" onclick="clearConsole()">Clear Console</button>
+<div class="toolbar">
+<button onclick="add('text')">＋ Text</button>
+<button onclick="add('title')">＋ Title</button>
+<button onclick="add('button')">＋ Button</button>
+<button onclick="add('image')">＋ Image</button>
+<button onclick="add('input')">＋ Input</button>
+<button onclick="add('card')">＋ Card</button>
 </div>
 
-</main>
+<div class="workspace">
+
+<div class="panel">
+<b>📁 Project Manager</b>
+<label>Project Name</label>
+<input id="projectName" value="YaKot App">
+<div class="actions">
+<button onclick="save()">Save</button>
+<button onclick="load()">Load</button>
+<button onclick="newProject()">New</button>
+</div>
+</div>
+
+<div class="panel">
+<b>📱 Screens</b>
+<div id="tabs" class="tabs"></div>
+<div class="actions">
+<button onclick="addScreen()">＋ Screen</button>
+<button onclick="renameScreen()">Rename</button>
+<button onclick="deleteScreen()">Delete</button>
+</div>
+</div>
+
+<div class="panel">
+<b>🛠️ Component Tools</b>
+<div class="actions">
+<button onclick="duplicate()">Copy</button>
+<button onclick="remove()">Delete</button>
+<button onclick="move(-1)">↑ Up</button>
+<button onclick="move(1)">↓ Down</button>
+<button onclick="undo()">Undo</button>
+<button onclick="redo()">Redo</button>
+</div>
+</div>
+
+<div class="panel">
+<b>🎨 Design Canvas</b>
+<div id="canvas"></div>
+</div>
+
+<div class="panel">
+<b>⚙️ Properties</b>
+<label>Text</label>
+<input id="pText" oninput="change('text',this.value)">
+<label>Text Color</label>
+<input id="pColor" type="color" value="#111827" oninput="change('color',this.value)">
+<label>Background</label>
+<input id="pBg" type="color" value="#ffffff" oninput="change('bg',this.value)">
+<label>Font Size</label>
+<input id="pSize" type="number" min="8" max="80" oninput="change('size',this.value)">
+<label>Width (%)</label>
+<input id="pWidth" type="number" min="10" max="100" oninput="change('width',this.value)">
+<label>Padding</label>
+<input id="pPadding" type="number" min="0" max="100" oninput="change('padding',this.value)">
+<label>Button Action</label>
+<select id="pTarget" onchange="change('target',this.value)">
+<option value="">No Action</option>
+</select>
+<label>Image Upload (ရွေးထားတဲ့ Image component အတွက်)</label>
+<input type="file" accept="image/*" onchange="uploadImage(event)">
+</div>
+
+<div class="panel">
+<b>🤖 Android App Settings</b>
+<label>Android App Name</label>
+<input id="appName" value="YaKot App">
+<label>Package ID</label>
+<input id="packageId" value="com.yakot.myapp">
+<label>Version Name</label>
+<input id="versionName" value="1.0">
+<label>Version Code</label>
+<input id="versionCode" type="number" value="1" min="1">
+<p class="small">Package ID ဥပမာ - com.yakot.myapp</p>
+</div>
+
+<div class="panel">
+<b>👀 Preview & Build</b>
+<div class="actions">
+<button onclick="preview()">▶ Preview</button>
+<button onclick="backEditor()">Editor</button>
+</div>
+<div class="actions">
+<button onclick="exportHTML()">Download HTML</button>
+<button onclick="buildAndroid()">📦 Build Android ZIP</button>
+</div>
+<p class="small">ZIP ထဲတွင် Android WebView Project ဖိုင်များ ပါဝင်ပါမည်။</p>
+</div>
+
+<div id="preview"></div>
+<p class="small">YaKot App Builder V7 | Android WebView Project Generator</p>
 </div>
 
 <script>
-"use strict";
+let screens=[{name:"Home",items:[]}];
+let current=0,selected=null,nextId=1;
+let history=[],historyIndex=-1;
 
-/* =========================
-   PROJECT DATA
-========================= */
+const $=id=>document.getElementById(id);
+const canvas=$("canvas");
+const items=()=>screens[current].items;
+const chosen=()=>items().find(x=>x.id===selected);
 
-let files={
- "index.html":`<!DOCTYPE html>
-<html>
-<head>
+function snapshot(){
+ history=history.slice(0,historyIndex+1);
+ history.push(JSON.stringify({screens,nextId}));
+ if(history.length>30)history.shift();
+ historyIndex=history.length-1;
+}
+function restore(data){
+ const p=JSON.parse(data);
+ screens=p.screens;nextId=p.nextId;
+ selected=null;render();
+}
+function undo(){
+ if(historyIndex>0)restore(history[--historyIndex]);
+}
+function redo(){
+ if(historyIndex<history.length-1)restore(history[++historyIndex]);
+}
+
+function add(type){
+ const d={
+ text:["Hello World","#111827","#ffffff",18],
+ title:["My Title","#111827","#ffffff",28],
+ button:["Open Screen","#ffffff","#2563eb",16],
+ image:["My Image","#111827","#e5e7eb",16],
+ input:["Enter text...","#111827","#ffffff",16],
+ card:["Card Content","#111827","#e5e7eb",18]
+ }[type];
+ snapshot();
+ const x={
+ id:nextId++,type,text:d[0],color:d[1],bg:d[2],
+ size:d[3],width:100,padding:10,target:""
+ };
+ items().push(x);selected=x.id;render();
+}
+
+function makeElement(x){
+ const el=document.createElement("div");
+ el.className="component"+(x.id===selected?" selected":"");
+ el.style.cssText=`color:${x.color};background:${x.bg};font-size:${x.size}px;width:${x.width}%;padding:${x.padding}px`;
+ if(x.type==="title"){
+  const h=document.createElement("h2");h.textContent=x.text;el.appendChild(h);
+ }else if(x.type==="button"){
+  const b=document.createElement("button");b.textContent=x.text;
+  b.style.width="100%";b.style.pointerEvents="none";el.appendChild(b);
+ }else if(x.type==="input"){
+  const i=document.createElement("input");i.placeholder=x.text;el.appendChild(i);
+ }else if(x.type==="image"){
+  if(x.image){const im=document.createElement("img");im.src=x.image;el.appendChild(im)}
+  else el.textContent="🖼️ "+x.text;
+ }else if(x.type==="card"){
+  const c=document.createElement("div");c.textContent=x.text;
+  c.style.borderRadius="10px";el.appendChild(c);
+ }else el.textContent=x.text;
+ el.onclick=e=>{e.stopPropagation();selected=x.id;render()};
+ return el;
+}
+
+function render(){
+ canvas.innerHTML="";
+ items().forEach(x=>canvas.appendChild(makeElement(x)));
+ renderTabs();properties();
+}
+function renderTabs(){
+ $("tabs").innerHTML="";
+ screens.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.textContent=s.name;b.className="tab"+(i===current?" active":"");
+  b.onclick=()=>{current=i;selected=null;render()};
+  $("tabs").appendChild(b);
+ });
+}
+function addScreen(){
+ snapshot();screens.push({name:"Screen "+(screens.length+1),items:[]});
+ current=screens.length-1;selected=null;render();
+}
+function renameScreen(){
+ const n=prompt("Screen Name",screens[current].name);
+ if(n===null||!n.trim())return;
+ snapshot();screens[current].name=n.trim();render();
+}
+function deleteScreen(){
+ if(screens.length===1){alert("Screen တစ်ခုတော့ ကျန်ရပါမယ်။");return}
+ if(!confirm("ဒီ Screen ကို ဖျက်မလား?"))return;
+ snapshot();screens.splice(current,1);current=0;selected=null;render();
+}
+
+function properties(){
+ const x=chosen();
+ ["pText","pColor","pBg","pSize","pWidth","pPadding","pTarget"].forEach(id=>$(id).disabled=!x);
+ if(!x){$("pText").value="";return}
+ $("pText").value=x.text;
+ $("pColor").value=x.color;
+ $("pBg").value=x.bg;
+ $("pSize").value=x.size;
+ $("pWidth").value=x.width;
+ $("pPadding").value=x.padding;
+ const t=$("pTarget");t.innerHTML='<option value="">No Action</option>';
+ screens.forEach((s,i)=>{
+  if(i===current)return;
+  const o=document.createElement("option");
+  o.value=i;o.textContent=s.name;t.appendChild(o);
+ });
+ t.value=x.target||"";
+}
+function change(k,v){
+ const x=chosen();if(!x)return;
+ if(k==="text")x.text=v;
+ if(k==="color")x.color=v;
+ if(k==="bg")x.bg=v;
+ if(k==="size")x.size=Math.max(8,Math.min(80,Number(v)||8));
+ if(k==="width")x.width=Math.max(10,Math.min(100,Number(v)||10));
+ if(k==="padding")x.padding=Math.max(0,Math.min(100,Number(v)||0));
+ if(k==="target")x.target=v;
+ canvas.innerHTML="";items().forEach(a=>canvas.appendChild(makeElement(a)));
+}
+function remove(){
+ if(!chosen())return;snapshot();
+ screens[current].items=items().filter(x=>x.id!==selected);
+ selected=null;render();
+}
+function duplicate(){
+ const x=chosen();if(!x)return;snapshot();
+ const y=JSON.parse(JSON.stringify(x));y.id=nextId++;
+ items().push(y);selected=y.id;render();
+}
+function move(d){
+ const i=items().findIndex(x=>x.id===selected),j=i+d;
+ if(i<0||j<0||j>=items().length)return;
+ snapshot();const a=items();[a[i],a[j]]=[a[j],a[i]];render();
+}
+function uploadImage(e){
+ const f=e.target.files[0],x=chosen();
+ if(!f||!x||x.type!=="image"){alert("Image component ကို အရင်ရွေးပါ။");return}
+ if(f.size>1024*1024){alert("ပုံ 1MB အောက်သာရွေးပါ။");return}
+ snapshot();const r=new FileReader();
+ r.onload=()=>{x.image=r.result;render()};
+ r.readAsDataURL(f);e.target.value="";
+}
+function save(){
+ try{
+  localStorage.setItem("yakot_v7",JSON.stringify({
+   screens,nextId,name:$("projectName").value
+  }));
+  alert("Project Save ပြီးပါပြီ။");
+ }catch(e){alert("Storage မလုံလောက်ပါ။")}
+}
+function load(){
+ try{
+  const p=JSON.parse(localStorage.getItem("yakot_v7"));
+  if(!p)throw Error();
+  screens=p.screens;nextId=p.nextId||1;current=0;selected=null;
+  $("projectName").value=p.name||"YaKot App";
+  history=[];historyIndex=-1;snapshot();render();
+  alert("Project Load ပြီးပါပြီ။");
+ }catch(e){alert("သိမ်းထားတဲ့ Project မရှိသေးပါ။")}
+}
+function newProject(){
+ if(!confirm("Project အသစ်စမလား?"))return;
+ screens=[{name:"Home",items:[]}];current=0;selected=null;nextId=1;
+ history=[];historyIndex=-1;snapshot();render();
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function screenHTML(s){
+ return s.items.map(x=>{
+  const st=`color:${x.color};background:${x.bg};font-size:${x.size}px;width:${x.width}%;padding:${x.padding}px;box-sizing:border-box;margin:6px 0;`;
+  const t=esc(x.text);
+  if(x.type==="title")return `<h2 style="${st}">${t}</h2>`;
+  if(x.type==="button")return `<button data-target="${esc(x.target)}" style="${st}border:0;border-radius:7px">${t}</button>`;
+  if(x.type==="input")return `<input placeholder="${t}" style="${st}">`;
+  if(x.type==="image"&&x.image)return `<img src="${x.image}" style="${st}max-width:100%">`;
+  if(x.type==="image")return `<div style="${st}">🖼️ ${t}</div>`;
+  if(x.type==="card")return `<div style="${st}border-radius:10px">${t}</div>`;
+  return `<p style="${st}">${t}</p>`;
+ }).join("\n");
+}
+function makeAppHTML(){
+ const nav=screens.map((s,i)=>`<button onclick="go(${i})">${esc(s.name)}</button>`).join(" ");
+ const sections=screens.map((s,i)=>`<section id="screen${i}" style="${i===0?"":"display:none"}">${screenHTML(s)}</section>`).join("\n");
+ return `<!DOCTYPE html>
+<html lang="my"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My App</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="app">
-<h1>Welcome to My App</h1>
-<p>Created with YaKot App Builder V12</p>
-<button onclick="hello()">Click Me</button>
-</div>
-<script src="script.js"><\/script>
-</body>
-</html>`,
-
- "style.css":`body{
- font-family:Arial,sans-serif;
- background:#edf2ff;
- text-align:center;
- padding:30px;
-}
-.app{
- background:white;
- padding:30px;
- border-radius:15px;
- max-width:400px;
- margin:auto;
- box-shadow:0 5px 20px #0002;
-}
-button{
- background:#2563eb;
- color:white;
- padding:12px 25px;
- border:0;
- border-radius:8px;
-}`,
-
- "script.js":`function hello(){
- alert("Hello from YaKot App Builder!");
-}`
-};
-
-let currentFile="index.html";
-let buildHistory=[];
-
-function $(id){return document.getElementById(id)}
-
-function log(message){
- $("console").textContent+="\n"+message;
- $("console").scrollTop=$("console").scrollHeight;
-}
-
-function clearConsole(){
- $("console").textContent="Console cleared.";
-}
-
-function showPage(page){
- ["editorPage","previewPage","aiPage","buildPage","historyPage"]
- .forEach(id=>$(id).classList.add("hidden"));
- $(page).classList.remove("hidden");
- if(page==="previewPage")runPreview();
- if(page==="historyPage")renderHistory();
- if(page==="editorPage")renderEditor();
-}
-
-/* =========================
-   FILE MANAGER
-========================= */
-
-function renderFiles(){
- const list=$("fileList");
- list.innerHTML="";
-
- Object.keys(files).forEach(name=>{
-  const item=document.createElement("div");
-  item.className="file"+(name===currentFile?" active":"");
-  item.textContent="📄 "+name;
-  item.onclick=()=>openFile(name);
-  list.appendChild(item);
+<title>${esc($("appName").value)}</title>
+<style>body{font-family:Arial,sans-serif;padding:15px;margin:0}button,input{font:inherit}button{cursor:pointer}</style>
+</head><body>
+<nav>${nav}</nav>${sections}
+<script>
+function go(n){
+ document.querySelectorAll('section[id^="screen"]').forEach((s,i)=>{
+ s.style.display=i===n?'block':'none';
  });
 }
-
-function openFile(name){
- if(!(name in files))return;
- currentFile=name;
- renderFiles();
- renderEditor();
-}
-
-function newFile(){
- let name=prompt("File name? Example: app.js");
- if(!name)return;
- name=name.trim();
- if(!/^[a-zA-Z0-9_.-]+$/.test(name)){
-  alert("Invalid file name.");
-  return;
- }
- if(name in files){
-  alert("File already exists.");
-  return;
- }
- files[name]="";
- openFile(name);
- saveProject(false);
-}
-
-function renameFile(){
- let name=prompt("New file name:",currentFile);
- if(!name||name===currentFile)return;
- name=name.trim();
- if(!/^[a-zA-Z0-9_.-]+$/.test(name)||name in files){
-  alert("Invalid or existing file name.");
-  return;
- }
- const content=files[currentFile];
- delete files[currentFile];
- files[name]=content;
- currentFile=name;
- renderFiles();
- renderEditor();
- saveProject(false);
-}
-
-function deleteFile(){
- if(Object.keys(files).length<=1){
-  alert("At least one file is required.");
-  return;
- }
- if(!confirm("Delete "+currentFile+"?"))return;
- delete files[currentFile];
- currentFile=Object.keys(files)[0];
- renderFiles();
- renderEditor();
- saveProject(false);
-}
-
-/* =========================
-   EDITOR
-========================= */
-
-function renderEditor(){
- $("editor").value=files[currentFile]||"";
- renderFiles();
- renderTabs();
- updateLines();
- $("editorStatus").textContent="Editing: "+currentFile;
-}
-
-function renderTabs(){
- const tabs=$("tabs");
- tabs.innerHTML="";
- Object.keys(files).forEach(name=>{
-  const tab=document.createElement("div");
-  tab.className="tab"+(name===currentFile?" active":"");
-  tab.textContent=name;
-  tab.onclick=()=>openFile(name);
-  tabs.appendChild(tab);
+document.querySelectorAll('button[data-target]').forEach(b=>{
+ b.addEventListener('click',()=>{
+ const t=b.dataset.target;if(t!=='')go(Number(t));
  });
+});
+<\/script>
+</body></html>`;
 }
-
-function updateEditor(){
- files[currentFile]=$("editor").value;
- updateLines();
- $("editorStatus").textContent="Modified: "+currentFile;
-}
-
-function updateLines(){
- const count=$("editor").value.split("\n").length;
- $("lines").textContent=Array.from(
-  {length:count},(_,i)=>i+1
- ).join("\n");
-}
-
-function syncLines(){
- $("lines").scrollTop=$("editor").scrollTop;
-}
-
-function editorKeys(e){
- const el=$("editor");
- if(e.key==="Tab"){
-  e.preventDefault();
-  const start=el.selectionStart;
-  const end=el.selectionEnd;
-  el.setRangeText("  ",start,end,"end");
-  updateEditor();
- }
- if(e.ctrlKey&&e.key==="s"){
-  e.preventDefault();
-  saveProject();
- }
-}
-
-function formatCode(){
- const el=$("editor");
- let value=el.value;
- if(currentFile.endsWith(".json")){
-  try{value=JSON.stringify(JSON.parse(value),null,2)}
-  catch(e){alert("Invalid JSON");return}
- }else{
-  value=value.split("\n").map(x=>x.trimEnd()).join("\n").trim();
- }
- el.value=value;
- updateEditor();
- log("Format completed.");
-}
-
-function searchCode(){
- const q=prompt("Search text:");
- if(!q)return;
- const i=$("editor").value.indexOf(q);
- if(i<0){alert("Not found");return}
- $("editor").focus();
- $("editor").setSelectionRange(i,i+q.length);
-}
-
-function replaceAll(){
- const q=$("searchText").value;
- if(!q){alert("Enter search text.");return}
- const replacement=$("replaceText").value;
- $("editor").value=$("editor").value.split(q).join(replacement);
- updateEditor();
-}
-
-/* =========================
-   HTML BUILDER / PREVIEW
-========================= */
-
-function buildHTML(){
- let html=files["index.html"]||"";
- let css=files["style.css"]||"";
- let js=files["script.js"]||"";
-
- if(css){
-  const style="<style>\n"+css+"\n</style>";
-  if(html.includes("</head>")){
-   html=html.replace("</head>",style+"</head>");
-  }else{
-   html=style+html;
-  }
- }
-
- if(js){
-  const script="<script>\n"+js+"\n<\/script>";
-  if(html.includes("</body>")){
-   html=html.replace("</body>",script+"</body>");
-  }else{
-   html+=script;
-  }
- }
-
- return html;
-}
-
-function runPreview(){
- try{
-  const html=buildHTML();
-  $("preview").srcdoc=html;
-  log("Preview refreshed.");
- }catch(e){
-  log("Preview error: "+e.message);
- }
-}
-
-function deviceMode(mode){
- const wrap=$("previewWrap");
- wrap.className=mode==="mobile"?"preview-mobile":"";
-}
-
-/* =========================
-   PROJECT SAVE / LOAD
-========================= */
-
-function saveProject(showMessage=true){
- try{
-  const data={
-   version:12,
-   files:files,
-   currentFile:currentFile,
-   savedAt:new Date().toISOString()
-  };
-  localStorage.setItem("yakot_v12_project",JSON.stringify(data));
-  if(showMessage)log("Project saved.");
- }catch(e){
-  alert("Save failed: "+e.message);
- }
-}
-
-function loadProject(){
- try{
-  const raw=localStorage.getItem("yakot_v12_project");
-  if(!raw)return;
-  const data=JSON.parse(raw);
-  if(data.files&&typeof data.files==="object"){
-   files=data.files;
-   currentFile=data.currentFile in files?
-    data.currentFile:Object.keys(files)[0];
-  }
- }catch(e){
-  log("Load error: "+e.message);
- }
-}
-
-function downloadFile(name,content,type){
- const blob=new Blob([content],{type:type||"text/plain"});
+function download(name,content,type){
+ const blob=new Blob([content],{type});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
  a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-
 function exportHTML(){
- downloadFile("yakot-app.html",buildHTML(),"text/html");
- log("HTML exported.");
+ download("YaKot-App.html",makeAppHTML(),"text/html");
 }
 
-function exportJSON(){
- downloadFile(
-  "yakot-project.json",
-  JSON.stringify({files,settings:getSettings()},null,2),
-  "application/json"
- );
+function preview(){
+ $("canvas").parentElement.style.display="none";
+ document.querySelectorAll(".workspace > .panel").forEach(p=>p.style.display="none");
+ const p=$("preview");p.style.display="block";
+ p.innerHTML=`<div class="actions">${screens.map((s,i)=>`<button data-go="${i}">${esc(s.name)}</button>`).join("")}</div><div id="previewContent"></div>`;
+ p.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showScreen(Number(b.dataset.go)));
+ showScreen(current);
+}
+function showScreen(i){
+ current=i;
+ const c=$("previewContent");
+ c.innerHTML=screenHTML(screens[i]);
+ c.querySelectorAll("[data-target]").forEach(b=>{
+  b.onclick=()=>{if(b.dataset.target!=="")showScreen(Number(b.dataset.target))};
+ });
+}
+function backEditor(){
+ $("preview").style.display="none";
+ document.querySelectorAll(".workspace > .panel").forEach(p=>p.style.display="block");
+ render();
 }
 
-function downloadCurrent(){
- downloadFile(currentFile,files[currentFile]||"");
+/* Simple ZIP creator: stored ZIP, no external library needed */
+function zipFiles(files){
+ const enc=new TextEncoder();
+ const crcTable=new Uint32Array(256);
+ for(let n=0;n<256;n++){
+  let c=n;
+  for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);
+  crcTable[n]=c>>>0;
+ }
+ function crc32(data){
+  let c=0xffffffff;
+  for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);
+  return (c^0xffffffff)>>>0;
+ }
+ function u16(n){return [n&255,(n>>>8)&255]}
+ function u32(n){return [n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+ function join(parts){
+  const length=parts.reduce((a,b)=>a+b.length,0);
+  const out=new Uint8Array(length);let offset=0;
+  for(const p of parts){out.set(p,offset);offset+=p.length}
+  return out;
+ }
+ const local=[],central=[];
+ let offset=0;
+ for(const file of files){
+  const name=enc.encode(file.name);
+  const data=enc.encode(file.content);
+  const crc=crc32(data);
+  const header=join([
+   new Uint8Array([0x50,0x4b,0x03,0x04]),
+   new Uint8Array(u16(20)),new Uint8Array(u16(0x0800)),
+   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
+   new Uint8Array(u16(0)),new Uint8Array(u32(crc)),
+   new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),
+   new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),name
+  ]);
+  local.push(header,data);
+  const ch=join([
+   new Uint8Array([0x50,0x4b,0x01,0x02]),
+   new Uint8Array(u16(20)),new Uint8Array(u16(20)),
+   new Uint8Array(u16(0x0800)),new Uint8Array(u16(0)),
+   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
+   new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),
+   new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),
+   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
+   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
+   new Uint8Array(u32(0)),new Uint8Array(u32(offset)),name
+  ]);
+  central.push(ch);
+  offset+=header.length+data.length;
+ }
+ const centralData=join(central);
+ const end=join([
+  new Uint8Array([0x50,0x4b,0x05,0x06]),
+  new Uint8Array(u16(0)),new Uint8Array(u16(0)),
+  new Uint8Array(u16(files.length)),new Uint8Array(u16(files.length)),
+  new Uint8Array(u32(centralData.length)),new Uint8Array(u32(offset)),
+  new Uint8Array(u16(0))
+ ]);
+ return new Blob([join(local),centralData,end],{type:"application/zip"});
 }
 
-function downloadAndroidSource(){
- const source={
-  projectName:$("appName").value,
-  packageId:$("packageId").value,
-  version:$("version").value,
-  versionCode:Number($("versionCode").value),
-  orientation:$("orientation").value,
-  files:files,
-  generatedHTML:buildHTML(),
-  note:"Source package data only. This is not a compiled APK."
- };
- downloadFile("yakot-android-source.json",
-  JSON.stringify(source,null,2),"application/json");
+function buildAndroid(){
+ const appName=$("appName").value.trim();
+ const pkg=$("packageId").value.trim();
+ const version=$("versionName").value.trim();
+ const code=Number($("versionCode").value);
+ if(!appName||!version||!pkg){
+  alert("App Name, Package ID နဲ့ Version ဖြည့်ပါ။");return;
+ }
+ if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(pkg)){
+  alert("Package ID ပုံစံ မမှန်ပါ။ ဥပမာ com.yakot.myapp");return;
+ }
+ if(!Number.isInteger(code)||code<1){
+  alert("Version Code ကို 1 နှင့်အထက် ဖြည့်ပါ။");return;
+ }
+ const javaPkg=pkg.split(".").join("/");
+ const javaSource=`package ${pkg};
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+
+public class MainActivity extends Activity {
+ @Override
+ protected void onCreate(Bundle savedInstanceState) {
+  super.onCreate(savedInstanceState);
+  WebView web = new WebView(this);
+  WebSettings settings = web.getSettings();
+  settings.setJavaScriptEnabled(true);
+  settings.setDomStorageEnabled(true);
+  web.setWebViewClient(new WebViewClient());
+  setContentView(web);
+  web.loadUrl("file:///android_asset/index.html");
+ }
+ @Override
+ public void onBackPressed() {
+  WebView web = (WebView)findViewById(android.R.id.content).getRootView();
+  super.onBackPressed();
+ }
+}`;
+
+ const manifest=`<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <application
+  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+  android:label="${esc(appName)}"
+  android:usesCleartextTraffic="true">
+  <activity
+   android:name=".MainActivity"
+   android:exported="true">
+   <intent-filter>
+    <action android:name="android.intent.action.MAIN"/>
+    <category android:name="android.intent.category.LAUNCHER"/>
+   </intent-filter>
+  </activity>
+ </application>
+</manifest>`;
+
+ const appGradle=`plugins {
+ id 'com.android.application'
 }
 
-/* =========================
-   TEMPLATES
-========================= */
+android {
+ namespace '${pkg}'
+ compileSdk 35
 
-const templates={
+ defaultConfig {
+  applicationId '${pkg}'
+  minSdk 23
+  targetSdk 35
+  versionCode ${code}
+  versionName '${version}'
+ }
+}`;
 
- blank:{
-  "index.html":`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blank App</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>My New App</h1>
-<script src="script.js"><\/script>
-</body>
-</html>`,
-  "style.css":"body{font-family:Arial;text-align:center;padding:30px}",
-  "script.js":"console.log('App started');"
- },
-
- calculator:{
-  "index.html":`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calculator</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="calc">
-<h2>Calculator</h2>
-<input id="screen" readonly value="0">
-<div class="buttons">
-<button onclick="clearScreen()">C</button>
-<button onclick="add('/')">÷</button>
-<button onclick="add('*')">×</button>
-<button onclick="add('-')">−</button>
-<button onclick="add('7')">7</button>
-<button onclick="add('8')">8</button>
-<button onclick="add('9')">9</button>
-<button onclick="add('+')">+</button>
-<button onclick="add('4')">4</button>
-<button onclick="add('5')">5</button>
-<button onclick="add('6')">6</button>
-<button onclick="calculate()">=</button>
-<button onclick="add('1')">1</button>
-<button onclick="add('2')">2</button>
-<button onclick="add('3')">3</button>
-<button onclick="add('0')">0</button>
-</div>
-</div>
-<script src="script.js"><\/script>
-</body>
-</html>`,
-  "style.css":`body{background:#111827;color:white;font-family:Arial;text-align:center;padding:20px}
-.calc{max-width:350px;margin:auto;background:#25324a;padding:20px;border-radius:15px}
-#screen{font-size:28px;text-align:right;margin-bottom:12px}
-.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-button{padding:17px;font-size:18px}`,
-  "script.js":`function add(v){
- const s=document.getElementById("screen");
- s.value=s.value==="0"?v:s.value+v;
+ const settings=`pluginManagement {
+ repositories {
+  google()
+  mavenCentral()
+  gradlePluginPortal()
+ }
 }
-function clearScreen(){
- document.getElementById("screen").value="0";
+dependencyResolutionManagement {
+ repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+ repositories {
+  google()
+  mavenCentral()
+ }
 }
-function calculate(){
- const s=document.getElementById("screen");
- if(!/^[0-9+*/.() -]+$/.test(s.value))return;
+rootProject.name = 'YaKotApp'
+include ':app'`;
+
+ const rootGradle=`plugins {
+ id 'com.android.application' version '8.7.3' apply false
+}`;
+
+ const gradleProperties=`org.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8
+android.useAndroidX=true`;
+
+ const readme=`YAKOT APP BUILDER V7 - ANDROID PROJECT
+
+1. Extract this ZIP.
+2. Open the extracted YaKotAndroid folder in Android Studio.
+3. Wait for Gradle Sync.
+4. Connect an Android device or use an emulator.
+5. Build > Build Bundle(s) / APK(s) > Build APK(s).
+
+IMPORTANT:
+This is an Android WebView project template.
+It is not a compiled APK.
+Internet may be required for the first Gradle sync.
+The project uses Android Gradle Plugin 8.7.3.
+`;
+
+ const files=[
+ {name:"YaKotAndroid/settings.gradle",content:settings},
+ {name:"YaKotAndroid/build.gradle",content:rootGradle},
+ {name:"YaKotAndroid/gradle.properties",content:gradleProperties},
+ {name:"YaKotAndroid/app/build.gradle",content:appGradle},
+ {name:"YaKotAndroid/app/src/main/AndroidManifest.xml",content:manifest},
+ {name:"YaKotAndroid/app/src/main/java/"+javaPkg+"/MainActivity.java",content:javaSource},
+ {name:"YaKotAndroid/app/src/main/assets/index.html",content:makeAppHTML()},
+ {name:"YaKotAndroid/README.txt",content:readme}
+ ];
  try{
-  s.value=String(Function('"use strict";return ('+s.value+')')());
- }catch(e){s.value="Error"}
-}`
- },
+  const blob=zipFiles(files);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="YaKotAndroid-V7.zip";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+  alert("Android Project ZIP ထုတ်ပြီးပါပြီ။ Downloads ထဲမှာ စစ်ကြည့်ပါ။");
+ }catch(e){
+  alert("ZIP ထုတ်မရပါ: "+e.message);
+ }
+}
 
- todo:{
-  "index.html":`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>To Do</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="box">
-<h2>My To-Do List</h2>
-<input id="task" placeholder="Write a task">
-<button onclick="addTask()">Add Task</button>
-<ul id="list"></ul>
-</div>
-<script src="script.js"><\/script>
+snapshot();
+render();
+</script>
 </body>
-</html>`,
-  "style.css":`body{font-family:Arial;background:#e8efff;padding:20px}
-.box{max-width:400px;margin:auto;background:white;padding:20px;border-radius:12px}
-li{padding:10px;border-bottom:1px solid #ddd}`,
-  "script.js":`function addTask(){
- const input=document.getElementById("task");
- if(!input.value.trim())return;
- const li=document.createElement("li");
- li.textContent=input.value;
- li.onclick=()=>li.remove();
- document.getElementById("list").appendChild(li);
- input.value="";
-}`
- },
-
- profile:{
-  "index.html":`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Profile</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="profile">
-<div class="avatar">YK</di
+</html>
