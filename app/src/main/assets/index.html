@@ -1,30 +1,806 @@
+
 <!DOCTYPE html>
 <html lang="my">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>YaKot App</title>
+<title>YaKot App Builder V12</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:24px;font-family:Arial,sans-serif;background:#101827;color:#fff}
-.card{max-width:480px;margin:8vh auto;background:#1e293b;padding:28px;border-radius:18px;text-align:center;box-shadow:0 12px 35px #0005}
-h1{color:#55c7ff}
-button{background:#2563eb;color:#fff;border:0;border-radius:9px;padding:13px 22px;font-size:16px}
-#result{margin-top:18px;color:#a7f3d0}
+body{
+ margin:0;background:#0b1020;color:#e8eefc;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#151e35;padding:15px;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap;
+ border-bottom:1px solid #293653
+}
+.logo{font-size:19px;font-weight:bold;color:#52c8ff}
+button,select,input,textarea{
+ font:inherit
+}
+button{
+ background:#2563eb;color:white;border:0;
+ border-radius:7px;padding:9px 12px;
+ cursor:pointer;margin:3px
+}
+button:hover{filter:brightness(1.15)}
+button.danger{background:#dc3545}
+button.gray{background:#334155}
+button.green{background:#168653}
+input,select,textarea{
+ background:#111b30;color:white;
+ border:1px solid #344563;border-radius:7px;
+ padding:10px;width:100%;outline:none
+}
+input:focus,textarea:focus{border-color:#38bdf8}
+.layout{
+ display:grid;grid-template-columns:230px 1fr;
+ min-height:calc(100vh - 65px)
+}
+.sidebar{
+ background:#111a2d;padding:12px;
+ border-right:1px solid #293653
+}
+.panel-title{
+ color:#8fa9d4;font-size:12px;
+ margin:16px 5px 8px
+}
+.file{
+ padding:10px;border-radius:6px;
+ cursor:pointer;margin:3px 0;
+ overflow-wrap:anywhere
+}
+.file.active,.file:hover{background:#263b61}
+.main{padding:12px;min-width:0}
+.toolbar{
+ display:flex;gap:5px;flex-wrap:wrap;
+ margin-bottom:10px
+}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{
+ background:#1b2944;padding:9px 14px;
+ border-radius:7px 7px 0 0;cursor:pointer
+}
+.tab.active{background:#2563eb}
+.editor-box{
+ display:grid;grid-template-columns:42px 1fr;
+ background:#080d19;border:1px solid #30405e;
+ border-radius:0 8px 8px 8px;overflow:hidden;
+ min-height:340px
+}
+.lines{
+ color:#64748b;text-align:right;
+ padding:12px 8px;white-space:pre;
+ background:#101a2d;overflow:hidden;
+ font:13px/1.55 monospace
+}
+#editor{
+ min-height:340px;border:0;border-radius:0;
+ resize:vertical;background:#080d19;
+ font:13px/1.55 monospace;
+ white-space:pre;overflow:auto;
+ tab-size:2
+}
+.card{
+ background:#141f35;border:1px solid #293b5b;
+ border-radius:10px;padding:14px;margin:12px 0
+}
+.card h3{margin-top:0}
+.grid2{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px
+}
+iframe{
+ width:100%;height:420px;
+ background:white;border:1px solid #40516e;
+ border-radius:8px
+}
+.preview-mobile{
+ max-width:390px;margin:auto
+}
+.status{color:#91a9ce;font-size:12px;margin-top:8px}
+.hidden{display:none!important}
+#console{
+ background:#050912;color:#9fe6a0;
+ padding:12px;border-radius:8px;
+ height:140px;overflow:auto;
+ font:12px monospace;white-space:pre-wrap
+}
+.history-item{
+ padding:10px;border-bottom:1px solid #293653;
+ font-size:13px
+}
+small{color:#9badc9}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{border-right:0;border-bottom:1px solid #293653}
+ .file-list{
+  display:flex;overflow-x:auto;gap:5px
+ }
+ .file{white-space:nowrap}
+ .grid2{grid-template-columns:1fr}
+ iframe{height:350px}
+}
 </style>
 </head>
+
 <body>
-<main class="card">
-<h1>YaKot App Builder</h1>
-<p>မင်္ဂလာပါ။ သင့်ရဲ့ ပထမဆုံး Cloud APK အောင်မြင်စွာ ဖွင့်ထားပါပြီ။</p>
-<button onclick="hello()">စမ်းသပ်ရန် နှိပ်ပါ</button>
-<div id="result"></div>
+
+<header>
+ <div class="logo">⚡ YaKot App Builder V12</div>
+ <div>
+  <button class="green" onclick="saveProject()">Save</button>
+  <button onclick="exportHTML()">Export HTML</button>
+  <button onclick="exportJSON()">Project JSON</button>
+ </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+ <div class="panel-title">PROJECT FILES</div>
+ <div id="fileList" class="file-list"></div>
+
+ <button onclick="newFile()">＋ New File</button>
+ <button class="gray" onclick="renameFile()">Rename</button>
+ <button class="danger" onclick="deleteFile()">Delete</button>
+
+ <div class="panel-title">PROJECT TEMPLATES</div>
+ <button class="gray" onclick="loadTemplate('blank')">Blank App</button>
+ <button class="gray" onclick="loadTemplate('calculator')">Calculator</button>
+ <button class="gray" onclick="loadTemplate('todo')">To-Do App</button>
+ <button class="gray" onclick="loadTemplate('profile')">Profile App</button>
+
+ <div class="panel-title">TOOLS</div>
+ <button class="gray" onclick="showPage('aiPage')">🤖 AI Assistant</button>
+ <button class="gray" onclick="showPage('buildPage')">☁ Cloud Build</button>
+ <button class="gray" onclick="showPage('historyPage')">📋 Build History</button>
+ <button class="gray" onclick="showPage('previewPage')">👁 Preview</button>
+
+ <div class="status">YaKot V12 • FullPlus IDE</div>
+
+</aside>
+
+<main class="main">
+
+<!-- EDITOR PAGE -->
+<section id="editorPage">
+
+ <div class="toolbar">
+  <button onclick="runPreview()">▶ Run</button>
+  <button class="gray" onclick="formatCode()">Format</button>
+  <button class="gray" onclick="downloadCurrent()">Download File</button>
+  <button class="gray" onclick="searchCode()">Search</button>
+ </div>
+
+ <div class="tabs" id="tabs"></div>
+
+ <div class="editor-box">
+  <div id="lines" class="lines">1</div>
+  <textarea id="editor" spellcheck="false"
+   autocapitalize="off" autocomplete="off"
+   oninput="updateEditor()"
+   onscroll="syncLines()"
+   onkeydown="editorKeys(event)"
+   placeholder="Write your code here..."></textarea>
+ </div>
+
+ <div class="status" id="editorStatus">Ready</div>
+
+ <div class="card">
+  <h3>🔍 Quick Search / Replace</h3>
+  <div class="grid2">
+   <input id="searchText" placeholder="Search text">
+   <input id="replaceText" placeholder="Replace with">
+  </div>
+  <button onclick="replaceAll()">Replace All</button>
+ </div>
+
+</section>
+
+<!-- PREVIEW PAGE -->
+<section id="previewPage" class="hidden">
+ <h3>👁 Live Preview</h3>
+ <div class="toolbar">
+  <button onclick="runPreview()">Refresh</button>
+  <button class="gray" onclick="deviceMode('mobile')">Mobile</button>
+  <button class="gray" onclick="deviceMode('desktop')">Desktop</button>
+ </div>
+ <div id="previewWrap">
+  <iframe id="preview" sandbox="allow-scripts"></iframe>
+ </div>
+ <div class="status">Preview uses a sandboxed iframe.</div>
+</section>
+
+<!-- AI PAGE -->
+<section id="aiPage" class="hidden">
+ <h3>🤖 AI Code Assistant</h3>
+
+ <div class="card">
+  <h3>AI API Settings</h3>
+  <label>API URL</label>
+  <input id="aiUrl" placeholder="https://your-server.com/api/chat">
+  <br><br>
+  <label>API Key (optional)</label>
+  <input id="aiKey" type="password" placeholder="API key">
+  <br><br>
+  <label>Model (optional)</label>
+  <input id="aiModel" placeholder="Model name">
+  <p class="status">API endpoint must support the JSON request format described below.</p>
+  <button class="green" onclick="saveAISettings()">Save AI Settings</button>
+ </div>
+
+ <div class="card">
+  <h3>Describe what you want</h3>
+  <textarea id="aiPrompt" rows="5"
+   placeholder="ဥပမာ - Login App တစ်ခုရေးပေးပါ။"></textarea>
+  <button onclick="askAI()">✨ Generate Code</button>
+  <button class="gray" onclick="fixWithAI()">🛠 Fix Current Code</button>
+  <div id="aiStatus" class="status"></div>
+ </div>
+
+ <div class="card">
+  <h3>AI Result</h3>
+  <textarea id="aiResult" rows="12"
+   placeholder="AI code result..."></textarea>
+  <button class="green" onclick="applyAI()">Apply to Current File</button>
+  <button class="gray" onclick="copyAI()">Copy Result</button>
+ </div>
+</section>
+
+<!-- BUILD PAGE -->
+<section id="buildPage" class="hidden">
+ <h3>☁ Android Cloud Build Center</h3>
+
+ <div class="card">
+  <h3>App Settings</h3>
+  <label>App Name</label>
+  <input id="appName" value="YaKot App">
+
+  <br><br>
+  <label>Package ID</label>
+  <input id="packageId" value="com.yakot.myapp">
+
+  <br><br>
+  <div class="grid2">
+   <div>
+    <label>Version</label>
+    <input id="version" value="1.0.0">
+   </div>
+   <div>
+    <label>Version Code</label>
+    <input id="versionCode" type="number" value="1">
+   </div>
+  </div>
+
+  <br>
+  <label>Orientation</label>
+  <select id="orientation">
+   <option value="portrait">Portrait</option>
+   <option value="landscape">Landscape</option>
+   <option value="unspecified">Unspecified</option>
+  </select>
+ </div>
+
+ <div class="card">
+  <h3>Cloud Server Settings</h3>
+  <label>Build API URL</label>
+  <input id="buildUrl"
+   placeholder="https://your-server.com/build">
+
+  <br><br>
+  <label>Bearer Token (optional)</label>
+  <input id="buildToken" type="password"
+   placeholder="Server token">
+
+  <p class="status">
+   Cloud Build အတွက် Android SDK, Gradle ပါဝင်သော
+   ကိုယ်ပိုင် Build Server လိုအပ်သည်။
+  </p>
+ </div>
+
+ <button class="green" onclick="cloudBuild()">🚀 Build APK</button>
+ <button onclick="downloadAndroidSource()">Android Source JSON</button>
+ <div id="buildStatus" class="status"></div>
+</section>
+
+<!-- HISTORY PAGE -->
+<section id="historyPage" class="hidden">
+ <h3>📋 Build History</h3>
+ <button class="danger" onclick="clearHistory()">Clear History</button>
+ <div id="historyList" class="card"></div>
+</section>
+
+<!-- CONSOLE -->
+<div class="card">
+ <h3>Developer Console</h3>
+ <div id="console">YaKot V12 Console Ready.</div>
+ <button class="gray" onclick="clearConsole()">Clear Console</button>
+</div>
+
 </main>
+</div>
+
 <script>
-function hello(){
-  document.getElementById('result').textContent='Hello from YaKot!';
-}
-</script>
+"use strict";
+
+/* =========================
+   PROJECT DATA
+========================= */
+
+let files={
+ "index.html":`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<h1>Welcome to My App</h1>
+<p>Created with YaKot App Builder V12</p>
+<button onclick="hello()">Click Me</button>
+</div>
+<script src="script.js"><\/script>
 </body>
-</html>
+</html>`,
+
+ "style.css":`body{
+ font-family:Arial,sans-serif;
+ background:#edf2ff;
+ text-align:center;
+ padding:30px;
+}
+.app{
+ background:white;
+ padding:30px;
+ border-radius:15px;
+ max-width:400px;
+ margin:auto;
+ box-shadow:0 5px 20px #0002;
+}
+button{
+ background:#2563eb;
+ color:white;
+ padding:12px 25px;
+ border:0;
+ border-radius:8px;
+}`,
+
+ "script.js":`function hello(){
+ alert("Hello from YaKot App Builder!");
+}`
+};
+
+let currentFile="index.html";
+let buildHistory=[];
+
+function $(id){return document.getElementById(id)}
+
+function log(message){
+ $("console").textContent+="\n"+message;
+ $("console").scrollTop=$("console").scrollHeight;
+}
+
+function clearConsole(){
+ $("console").textContent="Console cleared.";
+}
+
+function showPage(page){
+ ["editorPage","previewPage","aiPage","buildPage","historyPage"]
+ .forEach(id=>$(id).classList.add("hidden"));
+ $(page).classList.remove("hidden");
+ if(page==="previewPage")runPreview();
+ if(page==="historyPage")renderHistory();
+ if(page==="editorPage")renderEditor();
+}
+
+/* =========================
+   FILE MANAGER
+========================= */
+
+function renderFiles(){
+ const list=$("fileList");
+ list.innerHTML="";
+
+ Object.keys(files).forEach(name=>{
+  const item=document.createElement("div");
+  item.className="file"+(name===currentFile?" active":"");
+  item.textContent="📄 "+name;
+  item.onclick=()=>openFile(name);
+  list.appendChild(item);
+ });
+}
+
+function openFile(name){
+ if(!(name in files))return;
+ currentFile=name;
+ renderFiles();
+ renderEditor();
+}
+
+function newFile(){
+ let name=prompt("File name? Example: app.js");
+ if(!name)return;
+ name=name.trim();
+ if(!/^[a-zA-Z0-9_.-]+$/.test(name)){
+  alert("Invalid file name.");
+  return;
+ }
+ if(name in files){
+  alert("File already exists.");
+  return;
+ }
+ files[name]="";
+ openFile(name);
+ saveProject(false);
+}
+
+function renameFile(){
+ let name=prompt("New file name:",currentFile);
+ if(!name||name===currentFile)return;
+ name=name.trim();
+ if(!/^[a-zA-Z0-9_.-]+$/.test(name)||name in files){
+  alert("Invalid or existing file name.");
+  return;
+ }
+ const content=files[currentFile];
+ delete files[currentFile];
+ files[name]=content;
+ currentFile=name;
+ renderFiles();
+ renderEditor();
+ saveProject(false);
+}
+
+function deleteFile(){
+ if(Object.keys(files).length<=1){
+  alert("At least one file is required.");
+  return;
+ }
+ if(!confirm("Delete "+currentFile+"?"))return;
+ delete files[currentFile];
+ currentFile=Object.keys(files)[0];
+ renderFiles();
+ renderEditor();
+ saveProject(false);
+}
+
+/* =========================
+   EDITOR
+========================= */
+
+function renderEditor(){
+ $("editor").value=files[currentFile]||"";
+ renderFiles();
+ renderTabs();
+ updateLines();
+ $("editorStatus").textContent="Editing: "+currentFile;
+}
+
+function renderTabs(){
+ const tabs=$("tabs");
+ tabs.innerHTML="";
+ Object.keys(files).forEach(name=>{
+  const tab=document.createElement("div");
+  tab.className="tab"+(name===currentFile?" active":"");
+  tab.textContent=name;
+  tab.onclick=()=>openFile(name);
+  tabs.appendChild(tab);
+ });
+}
+
+function updateEditor(){
+ files[currentFile]=$("editor").value;
+ updateLines();
+ $("editorStatus").textContent="Modified: "+currentFile;
+}
+
+function updateLines(){
+ const count=$("editor").value.split("\n").length;
+ $("lines").textContent=Array.from(
+  {length:count},(_,i)=>i+1
+ ).join("\n");
+}
+
+function syncLines(){
+ $("lines").scrollTop=$("editor").scrollTop;
+}
+
+function editorKeys(e){
+ const el=$("editor");
+ if(e.key==="Tab"){
+  e.preventDefault();
+  const start=el.selectionStart;
+  const end=el.selectionEnd;
+  el.setRangeText("  ",start,end,"end");
+  updateEditor();
+ }
+ if(e.ctrlKey&&e.key==="s"){
+  e.preventDefault();
+  saveProject();
+ }
+}
+
+function formatCode(){
+ const el=$("editor");
+ let value=el.value;
+ if(currentFile.endsWith(".json")){
+  try{value=JSON.stringify(JSON.parse(value),null,2)}
+  catch(e){alert("Invalid JSON");return}
+ }else{
+  value=value.split("\n").map(x=>x.trimEnd()).join("\n").trim();
+ }
+ el.value=value;
+ updateEditor();
+ log("Format completed.");
+}
+
+function searchCode(){
+ const q=prompt("Search text:");
+ if(!q)return;
+ const i=$("editor").value.indexOf(q);
+ if(i<0){alert("Not found");return}
+ $("editor").focus();
+ $("editor").setSelectionRange(i,i+q.length);
+}
+
+function replaceAll(){
+ const q=$("searchText").value;
+ if(!q){alert("Enter search text.");return}
+ const replacement=$("replaceText").value;
+ $("editor").value=$("editor").value.split(q).join(replacement);
+ updateEditor();
+}
+
+/* =========================
+   HTML BUILDER / PREVIEW
+========================= */
+
+function buildHTML(){
+ let html=files["index.html"]||"";
+ let css=files["style.css"]||"";
+ let js=files["script.js"]||"";
+
+ if(css){
+  const style="<style>\n"+css+"\n</style>";
+  if(html.includes("</head>")){
+   html=html.replace("</head>",style+"</head>");
+  }else{
+   html=style+html;
+  }
+ }
+
+ if(js){
+  const script="<script>\n"+js+"\n<\/script>";
+  if(html.includes("</body>")){
+   html=html.replace("</body>",script+"</body>");
+  }else{
+   html+=script;
+  }
+ }
+
+ return html;
+}
+
+function runPreview(){
+ try{
+  const html=buildHTML();
+  $("preview").srcdoc=html;
+  log("Preview refreshed.");
+ }catch(e){
+  log("Preview error: "+e.message);
+ }
+}
+
+function deviceMode(mode){
+ const wrap=$("previewWrap");
+ wrap.className=mode==="mobile"?"preview-mobile":"";
+}
+
+/* =========================
+   PROJECT SAVE / LOAD
+========================= */
+
+function saveProject(showMessage=true){
+ try{
+  const data={
+   version:12,
+   files:files,
+   currentFile:currentFile,
+   savedAt:new Date().toISOString()
+  };
+  localStorage.setItem("yakot_v12_project",JSON.stringify(data));
+  if(showMessage)log("Project saved.");
+ }catch(e){
+  alert("Save failed: "+e.message);
+ }
+}
+
+function loadProject(){
+ try{
+  const raw=localStorage.getItem("yakot_v12_project");
+  if(!raw)return;
+  const data=JSON.parse(raw);
+  if(data.files&&typeof data.files==="object"){
+   files=data.files;
+   currentFile=data.currentFile in files?
+    data.currentFile:Object.keys(files)[0];
+  }
+ }catch(e){
+  log("Load error: "+e.message);
+ }
+}
+
+function downloadFile(name,content,type){
+ const blob=new Blob([content],{type:type||"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportHTML(){
+ downloadFile("yakot-app.html",buildHTML(),"text/html");
+ log("HTML exported.");
+}
+
+function exportJSON(){
+ downloadFile(
+  "yakot-project.json",
+  JSON.stringify({files,settings:getSettings()},null,2),
+  "application/json"
+ );
+}
+
+function downloadCurrent(){
+ downloadFile(currentFile,files[currentFile]||"");
+}
+
+function downloadAndroidSource(){
+ const source={
+  projectName:$("appName").value,
+  packageId:$("packageId").value,
+  version:$("version").value,
+  versionCode:Number($("versionCode").value),
+  orientation:$("orientation").value,
+  files:files,
+  generatedHTML:buildHTML(),
+  note:"Source package data only. This is not a compiled APK."
+ };
+ downloadFile("yakot-android-source.json",
+  JSON.stringify(source,null,2),"application/json");
+}
+
+/* =========================
+   TEMPLATES
+========================= */
+
+const templates={
+
+ blank:{
+  "index.html":`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blank App</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>My New App</h1>
+<script src="script.js"><\/script>
+</body>
+</html>`,
+  "style.css":"body{font-family:Arial;text-align:center;padding:30px}",
+  "script.js":"console.log('App started');"
+ },
+
+ calculator:{
+  "index.html":`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="calc">
+<h2>Calculator</h2>
+<input id="screen" readonly value="0">
+<div class="buttons">
+<button onclick="clearScreen()">C</button>
+<button onclick="add('/')">÷</button>
+<button onclick="add('*')">×</button>
+<button onclick="add('-')">−</button>
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('+')">+</button>
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="calculate()">=</button>
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('0')">0</button>
+</div>
+</div>
+<script src="script.js"><\/script>
+</body>
+</html>`,
+  "style.css":`body{background:#111827;color:white;font-family:Arial;text-align:center;padding:20px}
+.calc{max-width:350px;margin:auto;background:#25324a;padding:20px;border-radius:15px}
+#screen{font-size:28px;text-align:right;margin-bottom:12px}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{padding:17px;font-size:18px}`,
+  "script.js":`function add(v){
+ const s=document.getElementById("screen");
+ s.value=s.value==="0"?v:s.value+v;
+}
+function clearScreen(){
+ document.getElementById("screen").value="0";
+}
+function calculate(){
+ const s=document.getElementById("screen");
+ if(!/^[0-9+*/.() -]+$/.test(s.value))return;
+ try{
+  s.value=String(Function('"use strict";return ('+s.value+')')());
+ }catch(e){s.value="Error"}
+}`
+ },
+
+ todo:{
+  "index.html":`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To Do</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="box">
+<h2>My To-Do List</h2>
+<input id="task" placeholder="Write a task">
+<button onclick="addTask()">Add Task</button>
+<ul id="list"></ul>
+</div>
+<script src="script.js"><\/script>
+</body>
+</html>`,
+  "style.css":`body{font-family:Arial;background:#e8efff;padding:20px}
+.box{max-width:400px;margin:auto;background:white;padding:20px;border-radius:12px}
+li{padding:10px;border-bottom:1px solid #ddd}`,
+  "script.js":`function addTask(){
+ const input=document.getElementById("task");
+ if(!input.value.trim())return;
+ const li=document.createElement("li");
+ li.textContent=input.value;
+ li.onclick=()=>li.remove();
+ document.getElementById("list").appendChild(li);
+ input.value="";
+}`
+ },
+
+ profile:{
+  "index.html":`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="profile">
+<div class="avatar">YK</di
