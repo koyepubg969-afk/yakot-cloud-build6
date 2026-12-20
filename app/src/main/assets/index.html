@@ -1,587 +1,168 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YaKot App Builder V7</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0f172a;color:white;font-family:Arial}
-header{padding:16px;text-align:center;background:#172554;font-size:21px;font-weight:bold}
-.toolbar,.actions{display:flex;gap:7px;flex-wrap:wrap;padding:8px}
-button{border:0;border-radius:7px;background:#2563eb;color:white;padding:10px;font-weight:bold}
-button:active{opacity:.7}
-.workspace{max-width:750px;margin:auto;padding:12px}
-.panel{background:#1e293b;border-radius:10px;padding:13px;margin-bottom:12px}
-input,select{width:100%;padding:10px;margin:6px 0 12px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px}
-label{font-size:13px;color:#cbd5e1}
-#canvas{background:white;color:#111827;min-height:300px;padding:12px;border-radius:8px}
-.component{padding:8px;margin:6px 0;border:1px dashed transparent;overflow-wrap:anywhere}
-.component.selected{border:2px solid #2563eb;background:#dbeafe}
-.component img{max-width:100%}
-.component button,.component input{pointer-events:none}
-.tabs{display:flex;gap:6px;overflow:auto}
-.tab{background:#475569;white-space:nowrap}
-.tab.active{background:#2563eb}
-.small{font-size:12px;color:#94a3b8}
-.actions button{flex:1}
-#preview{display:none;background:white;color:#111827;padding:15px;border-radius:8px;min-height:300px}
-#preview button{pointer-events:auto}
-hr{border-color:#334155}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10152b">
+  <title>YaKot Myanmar | MLBB Diamond Top Up</title>
+  <style>
+    :root{--bg:#0b1020;--panel:#151d36;--panel2:#1b2645;--text:#f5f7ff;--muted:#aab4d0;--purple:#8b5cf6;--cyan:#42d9ff;--gold:#ffd166;--line:rgba(255,255,255,.09)}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 85% 0%,#29205a 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+    .wrap{max-width:980px;margin:auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 22px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.3px}
+    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#3b82f6);display:grid;place-items:center;box-shadow:0 8px 25px #6d4bd455}
+    .logo span{font-size:23px}
+    .tag{font-size:12px;color:#d8ccff;border:1px solid #8b5cf655;padding:7px 10px;border-radius:99px}
+    .hero{padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#22204c,#142b4c 65%,#13203c);overflow:hidden;position:relative}
+    .hero:after{content:"💎";position:absolute;right:20px;top:25px;font-size:76px;opacity:.18;transform:rotate(15deg)}
+    .hero h1{font-size:clamp(27px,6vw,42px);line-height:1.15;margin:0 0 10px;max-width:650px}
+    .hero p{color:#d0d8f1;margin:0;max-width:570px;line-height:1.65}
+    .section-title{font-size:19px;margin:25px 0 13px}
+    .packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .pack{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:15px;text-align:left;color:var(--text);cursor:pointer;transition:.18s;min-height:112px}
+    .pack:hover{border-color:#8b5cf6}
+    .pack.selected{border:2px solid var(--cyan);background:linear-gradient(145deg,#202b50,#202047);box-shadow:0 0 0 3px #42d9ff18}
+    .diamonds{font-size:20px;font-weight:850}
+    .bonus{font-size:12px;color:var(--gold);margin-top:5px}
+    .price{font-size:15px;color:#d9e3ff;margin-top:10px}
+    .form-card{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+    label{display:block;font-size:13px;color:#d5dcf1;margin:14px 0 7px}
+    input,select,textarea{width:100%;border:1px solid #354263;background:#0e1630;color:white;border-radius:12px;padding:13px;font:inherit;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .summary{background:#0e1630;border:1px dashed #53628c;border-radius:14px;padding:14px;margin-top:18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .summary small{display:block;color:var(--muted);margin-bottom:4px}
+    .total{font-weight:900;font-size:20px;color:var(--gold)}
+    .submit{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#426bff);color:white;font-weight:850;font-size:16px;cursor:pointer}
+    .submit:active{transform:scale(.99)}
+    .notice{color:var(--muted);font-size:12px;line-height:1.6;margin:12px 2px 0}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13px;color:#dbe3fa;line-height:1.5}
+    .step b{display:block;color:var(--cyan);font-size:18px;margin-bottom:5px}
+    footer{text-align:center;color:#8994b3;font-size:12px;padding:25px 0 10px}
+    #result{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#12352f;border:1px solid #2c8c72;color:#d8fff2;white-space:pre-wrap;font-size:13px;line-height:1.6}
+    @media(min-width:650px){.packages{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:25px}.hero{padding:34px}.form-card{padding:24px}}
+    @media(max-width:420px){.grid2{grid-template-columns:1fr}.tag{font-size:10px}.steps{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
-<header>🚀 YaKot App Builder V7</header>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo"><span>💎</span></div><span>YaKot Myanmar</span></div>
+    <div class="tag">MLBB TOP UP</div>
+  </header>
 
-<div class="toolbar">
-<button onclick="add('text')">＋ Text</button>
-<button onclick="add('title')">＋ Title</button>
-<button onclick="add('button')">＋ Button</button>
-<button onclick="add('image')">＋ Image</button>
-<button onclick="add('input')">＋ Input</button>
-<button onclick="add('card')">＋ Card</button>
-</div>
+  <section class="hero">
+    <h1>Mobile Legends<br>Diamond Top Up</h1>
+    <p>သင့် MLBB အကောင့်အတွက် Diamond Package ရွေးပြီး Order တင်နိုင်ပါပြီ။ Package နဲ့ Player ID ကို သေချာစစ်ဆေးပါ။</p>
+  </section>
 
-<div class="workspace">
+  <h2 class="section-title">💎 Diamond Package ရွေးပါ</h2>
+  <div class="packages" id="packages"></div>
 
-<div class="panel">
-<b>📁 Project Manager</b>
-<label>Project Name</label>
-<input id="projectName" value="YaKot App">
-<div class="actions">
-<button onclick="save()">Save</button>
-<button onclick="load()">Load</button>
-<button onclick="newProject()">New</button>
-</div>
-</div>
+  <section class="form-card">
+    <h2 style="margin:0;font-size:19px">🧾 Order အချက်အလက်</h2>
+    <div class="grid2">
+      <div><label for="playerId">Player ID</label><input id="playerId" inputmode="numeric" placeholder="ဥပမာ - 123456789"></div>
+      <div><label for="serverId">Zone / Server ID</label><input id="serverId" inputmode="numeric" placeholder="ဥပမာ - 1234"></div>
+    </div>
+    <label for="nickname">Game Nickname (ရှိလျှင်)</label>
+    <input id="nickname" placeholder="MLBB နာမည်">
+    <label for="payment">ငွေပေးချေမည့်နည်းလမ်း</label>
+    <select id="payment">
+      <option value="">ရွေးချယ်ပါ</option>
+      <option value="Codashop Myanmar">Codashop Myanmar (Official Website)</option>
+    </select>
+    <p class="notice" style="margin-top:7px">တရားဝင်ဝယ်ယူရန်: <a href="https://www.codashop.com/my-mm/mobile-legends" target="_blank" rel="noopener" style="color:#42d9ff">Codashop Myanmar – Mobile Legends</a></p>
+    <label for="contact">ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label>
+    <input id="contact" inputmode="tel" placeholder="09xxxxxxxxx">
+    <label for="note">မှတ်ချက် (မဖြစ်မနေမဟုတ်ပါ)</label>
+    <textarea id="note" rows="2" placeholder="ထပ်မံပြောလိုသည်များ..."></textarea>
 
-<div class="panel">
-<b>📱 Screens</b>
-<div id="tabs" class="tabs"></div>
-<div class="actions">
-<button onclick="addScreen()">＋ Screen</button>
-<button onclick="renameScreen()">Rename</button>
-<button onclick="deleteScreen()">Delete</button>
-</div>
-</div>
+    <div class="summary">
+      <div><small>ရွေးထားသော Package</small><strong id="chosen">မရွေးရသေးပါ</strong></div>
+      <div style="text-align:right"><small>ကျသင့်ငွေ</small><div class="total" id="total">0 MMK</div></div>
+    </div>
+    <button class="submit" id="orderBtn">CODASHOP မှာ ငွေချေမယ်</button>
+    <div id="result"></div>
+    <p class="notice">ငွေပေးချေမှုကို Codashop Myanmar ၏ တရားဝင် Website တွင်သာ အပြီးသတ်ပါမည်။ ဤ App သည် Codashop checkout ကို တိုက်ရိုက်မထိန်းချုပ်နိုင်ပါ။ Codashop ဖွင့်ပြီးနောက် Player ID၊ Zone ID နှင့် Diamond Package ကို ထပ်မံစစ်ဆေးရွေးချယ်ပါ။ ဈေးနှုန်းများ ပြောင်းလဲနိုင်သဖြင့် Codashop တွင်ပြထားသော နောက်ဆုံးဈေးနှုန်းကိုသာ အတည်ယူပါ။</p>
+  </section>
 
-<div class="panel">
-<b>🛠️ Component Tools</b>
-<div class="actions">
-<button onclick="duplicate()">Copy</button>
-<button onclick="remove()">Delete</button>
-<button onclick="move(-1)">↑ Up</button>
-<button onclick="move(1)">↓ Down</button>
-<button onclick="undo()">Undo</button>
-<button onclick="redo()">Redo</button>
+  <h2 class="section-title">Order တင်နည်း</h2>
+  <div class="steps">
+    <div class="step"><b>01</b>Diamond Package ရွေးပါ။</div>
+    <div class="step"><b>02</b>Player ID / Server ID ဖြည့်ပါ။</div>
+    <div class="step"><b>03</b>Order အချက်အလက်ကို Copy ယူပြီး ဆိုင် Admin ထံပို့ပါ။</div>
+  </div>
+  <footer>© 2026 YaKot Myanmar · MLBB Diamond Top-up Store Demo.<br>Mobile Legends: Bang Bang သည် ၎င်း၏ သက်ဆိုင်ရာပိုင်ရှင်၏ ကုန်အမှတ်တံဆိပ်ဖြစ်သည်။</footer>
 </div>
-</div>
-
-<div class="panel">
-<b>🎨 Design Canvas</b>
-<div id="canvas"></div>
-</div>
-
-<div class="panel">
-<b>⚙️ Properties</b>
-<label>Text</label>
-<input id="pText" oninput="change('text',this.value)">
-<label>Text Color</label>
-<input id="pColor" type="color" value="#111827" oninput="change('color',this.value)">
-<label>Background</label>
-<input id="pBg" type="color" value="#ffffff" oninput="change('bg',this.value)">
-<label>Font Size</label>
-<input id="pSize" type="number" min="8" max="80" oninput="change('size',this.value)">
-<label>Width (%)</label>
-<input id="pWidth" type="number" min="10" max="100" oninput="change('width',this.value)">
-<label>Padding</label>
-<input id="pPadding" type="number" min="0" max="100" oninput="change('padding',this.value)">
-<label>Button Action</label>
-<select id="pTarget" onchange="change('target',this.value)">
-<option value="">No Action</option>
-</select>
-<label>Image Upload (ရွေးထားတဲ့ Image component အတွက်)</label>
-<input type="file" accept="image/*" onchange="uploadImage(event)">
-</div>
-
-<div class="panel">
-<b>🤖 Android App Settings</b>
-<label>Android App Name</label>
-<input id="appName" value="YaKot App">
-<label>Package ID</label>
-<input id="packageId" value="com.yakot.myapp">
-<label>Version Name</label>
-<input id="versionName" value="1.0">
-<label>Version Code</label>
-<input id="versionCode" type="number" value="1" min="1">
-<p class="small">Package ID ဥပမာ - com.yakot.myapp</p>
-</div>
-
-<div class="panel">
-<b>👀 Preview & Build</b>
-<div class="actions">
-<button onclick="preview()">▶ Preview</button>
-<button onclick="backEditor()">Editor</button>
-</div>
-<div class="actions">
-<button onclick="exportHTML()">Download HTML</button>
-<button onclick="buildAndroid()">📦 Build Android ZIP</button>
-</div>
-<p class="small">ZIP ထဲတွင် Android WebView Project ဖိုင်များ ပါဝင်ပါမည်။</p>
-</div>
-
-<div id="preview"></div>
-<p class="small">YaKot App Builder V7 | Android WebView Project Generator</p>
-</div>
-
 <script>
-let screens=[{name:"Home",items:[]}];
-let current=0,selected=null,nextId=1;
-let history=[],historyIndex=-1;
+  // Codashop Myanmar တွင် လက်ရှိဖော်ပြထားသော package ဥပမာများ။
+  // ဈေးနှုန်းများ ပြောင်းလဲနိုင်သဖြင့် ငွေမချေမီ Codashop တွင် ပြန်စစ်ပါ။
+  const products = [
+    {id:1,diamonds:"12 Diamonds",price:1095,bonus:"11 + 1 Bonus"},
+    {id:2,diamonds:"21 Diamonds",price:1905,bonus:"19 + 2 Bonus"},
+    {id:3,diamonds:"29 Diamonds",price:2624,bonus:"26 + 3 Bonus"},
+    {id:4,diamonds:"41 Diamonds",price:3705,bonus:"37 + 4 Bonus"},
+    {id:5,diamonds:"202 Diamonds",price:18095,bonus:"184 + 18 Bonus"},
+    {id:6,diamonds:"404 Diamonds",price:36048,bonus:"367 + 37 Bonus"},
+    {id:7,diamonds:"829 Diamonds",price:73810,bonus:"734 + 95 Bonus"},
+    {id:8,diamonds:"2157 Diamonds",price:189524,bonus:"1833 + 324 Bonus"},
+    {id:9,diamonds:"3489 Diamonds",price:304762,bonus:"2932 + 557 Bonus"}
+  ];
+  let selected = null;
+  const money = n => new Intl.NumberFormat("en-US").format(n) + " MMK";
+  const list = document.getElementById("packages");
+  products.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="pack";
+    b.type="button";
+    b.innerHTML=`<div class="diamonds">💎 ${p.diamonds}</div><div class="bonus">${p.bonus}</div><div class="price">${money(p.price)}</div>`;
+    b.addEventListener("click",()=>{
+      selected=p;
+      document.querySelectorAll(".pack").forEach(x=>x.classList.remove("selected"));
+      b.classList.add("selected");
+      document.getElementById("chosen").textContent=p.diamonds;
+      document.getElementById("total").textContent=money(p.price);
+    });
+    list.appendChild(b);
+  });
 
-const $=id=>document.getElementById(id);
-const canvas=$("canvas");
-const items=()=>screens[current].items;
-const chosen=()=>items().find(x=>x.id===selected);
-
-function snapshot(){
- history=history.slice(0,historyIndex+1);
- history.push(JSON.stringify({screens,nextId}));
- if(history.length>30)history.shift();
- historyIndex=history.length-1;
-}
-function restore(data){
- const p=JSON.parse(data);
- screens=p.screens;nextId=p.nextId;
- selected=null;render();
-}
-function undo(){
- if(historyIndex>0)restore(history[--historyIndex]);
-}
-function redo(){
- if(historyIndex<history.length-1)restore(history[++historyIndex]);
-}
-
-function add(type){
- const d={
- text:["Hello World","#111827","#ffffff",18],
- title:["My Title","#111827","#ffffff",28],
- button:["Open Screen","#ffffff","#2563eb",16],
- image:["My Image","#111827","#e5e7eb",16],
- input:["Enter text...","#111827","#ffffff",16],
- card:["Card Content","#111827","#e5e7eb",18]
- }[type];
- snapshot();
- const x={
- id:nextId++,type,text:d[0],color:d[1],bg:d[2],
- size:d[3],width:100,padding:10,target:""
- };
- items().push(x);selected=x.id;render();
-}
-
-function makeElement(x){
- const el=document.createElement("div");
- el.className="component"+(x.id===selected?" selected":"");
- el.style.cssText=`color:${x.color};background:${x.bg};font-size:${x.size}px;width:${x.width}%;padding:${x.padding}px`;
- if(x.type==="title"){
-  const h=document.createElement("h2");h.textContent=x.text;el.appendChild(h);
- }else if(x.type==="button"){
-  const b=document.createElement("button");b.textContent=x.text;
-  b.style.width="100%";b.style.pointerEvents="none";el.appendChild(b);
- }else if(x.type==="input"){
-  const i=document.createElement("input");i.placeholder=x.text;el.appendChild(i);
- }else if(x.type==="image"){
-  if(x.image){const im=document.createElement("img");im.src=x.image;el.appendChild(im)}
-  else el.textContent="🖼️ "+x.text;
- }else if(x.type==="card"){
-  const c=document.createElement("div");c.textContent=x.text;
-  c.style.borderRadius="10px";el.appendChild(c);
- }else el.textContent=x.text;
- el.onclick=e=>{e.stopPropagation();selected=x.id;render()};
- return el;
-}
-
-function render(){
- canvas.innerHTML="";
- items().forEach(x=>canvas.appendChild(makeElement(x)));
- renderTabs();properties();
-}
-function renderTabs(){
- $("tabs").innerHTML="";
- screens.forEach((s,i)=>{
-  const b=document.createElement("button");
-  b.textContent=s.name;b.className="tab"+(i===current?" active":"");
-  b.onclick=()=>{current=i;selected=null;render()};
-  $("tabs").appendChild(b);
- });
-}
-function addScreen(){
- snapshot();screens.push({name:"Screen "+(screens.length+1),items:[]});
- current=screens.length-1;selected=null;render();
-}
-function renameScreen(){
- const n=prompt("Screen Name",screens[current].name);
- if(n===null||!n.trim())return;
- snapshot();screens[current].name=n.trim();render();
-}
-function deleteScreen(){
- if(screens.length===1){alert("Screen တစ်ခုတော့ ကျန်ရပါမယ်။");return}
- if(!confirm("ဒီ Screen ကို ဖျက်မလား?"))return;
- snapshot();screens.splice(current,1);current=0;selected=null;render();
-}
-
-function properties(){
- const x=chosen();
- ["pText","pColor","pBg","pSize","pWidth","pPadding","pTarget"].forEach(id=>$(id).disabled=!x);
- if(!x){$("pText").value="";return}
- $("pText").value=x.text;
- $("pColor").value=x.color;
- $("pBg").value=x.bg;
- $("pSize").value=x.size;
- $("pWidth").value=x.width;
- $("pPadding").value=x.padding;
- const t=$("pTarget");t.innerHTML='<option value="">No Action</option>';
- screens.forEach((s,i)=>{
-  if(i===current)return;
-  const o=document.createElement("option");
-  o.value=i;o.textContent=s.name;t.appendChild(o);
- });
- t.value=x.target||"";
-}
-function change(k,v){
- const x=chosen();if(!x)return;
- if(k==="text")x.text=v;
- if(k==="color")x.color=v;
- if(k==="bg")x.bg=v;
- if(k==="size")x.size=Math.max(8,Math.min(80,Number(v)||8));
- if(k==="width")x.width=Math.max(10,Math.min(100,Number(v)||10));
- if(k==="padding")x.padding=Math.max(0,Math.min(100,Number(v)||0));
- if(k==="target")x.target=v;
- canvas.innerHTML="";items().forEach(a=>canvas.appendChild(makeElement(a)));
-}
-function remove(){
- if(!chosen())return;snapshot();
- screens[current].items=items().filter(x=>x.id!==selected);
- selected=null;render();
-}
-function duplicate(){
- const x=chosen();if(!x)return;snapshot();
- const y=JSON.parse(JSON.stringify(x));y.id=nextId++;
- items().push(y);selected=y.id;render();
-}
-function move(d){
- const i=items().findIndex(x=>x.id===selected),j=i+d;
- if(i<0||j<0||j>=items().length)return;
- snapshot();const a=items();[a[i],a[j]]=[a[j],a[i]];render();
-}
-function uploadImage(e){
- const f=e.target.files[0],x=chosen();
- if(!f||!x||x.type!=="image"){alert("Image component ကို အရင်ရွေးပါ။");return}
- if(f.size>1024*1024){alert("ပုံ 1MB အောက်သာရွေးပါ။");return}
- snapshot();const r=new FileReader();
- r.onload=()=>{x.image=r.result;render()};
- r.readAsDataURL(f);e.target.value="";
-}
-function save(){
- try{
-  localStorage.setItem("yakot_v7",JSON.stringify({
-   screens,nextId,name:$("projectName").value
-  }));
-  alert("Project Save ပြီးပါပြီ။");
- }catch(e){alert("Storage မလုံလောက်ပါ။")}
-}
-function load(){
- try{
-  const p=JSON.parse(localStorage.getItem("yakot_v7"));
-  if(!p)throw Error();
-  screens=p.screens;nextId=p.nextId||1;current=0;selected=null;
-  $("projectName").value=p.name||"YaKot App";
-  history=[];historyIndex=-1;snapshot();render();
-  alert("Project Load ပြီးပါပြီ။");
- }catch(e){alert("သိမ်းထားတဲ့ Project မရှိသေးပါ။")}
-}
-function newProject(){
- if(!confirm("Project အသစ်စမလား?"))return;
- screens=[{name:"Home",items:[]}];current=0;selected=null;nextId=1;
- history=[];historyIndex=-1;snapshot();render();
-}
-
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function screenHTML(s){
- return s.items.map(x=>{
-  const st=`color:${x.color};background:${x.bg};font-size:${x.size}px;width:${x.width}%;padding:${x.padding}px;box-sizing:border-box;margin:6px 0;`;
-  const t=esc(x.text);
-  if(x.type==="title")return `<h2 style="${st}">${t}</h2>`;
-  if(x.type==="button")return `<button data-target="${esc(x.target)}" style="${st}border:0;border-radius:7px">${t}</button>`;
-  if(x.type==="input")return `<input placeholder="${t}" style="${st}">`;
-  if(x.type==="image"&&x.image)return `<img src="${x.image}" style="${st}max-width:100%">`;
-  if(x.type==="image")return `<div style="${st}">🖼️ ${t}</div>`;
-  if(x.type==="card")return `<div style="${st}border-radius:10px">${t}</div>`;
-  return `<p style="${st}">${t}</p>`;
- }).join("\n");
-}
-function makeAppHTML(){
- const nav=screens.map((s,i)=>`<button onclick="go(${i})">${esc(s.name)}</button>`).join(" ");
- const sections=screens.map((s,i)=>`<section id="screen${i}" style="${i===0?"":"display:none"}">${screenHTML(s)}</section>`).join("\n");
- return `<!DOCTYPE html>
-<html lang="my"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc($("appName").value)}</title>
-<style>body{font-family:Arial,sans-serif;padding:15px;margin:0}button,input{font:inherit}button{cursor:pointer}</style>
-</head><body>
-<nav>${nav}</nav>${sections}
-<script>
-function go(n){
- document.querySelectorAll('section[id^="screen"]').forEach((s,i)=>{
- s.style.display=i===n?'block':'none';
- });
-}
-document.querySelectorAll('button[data-target]').forEach(b=>{
- b.addEventListener('click',()=>{
- const t=b.dataset.target;if(t!=='')go(Number(t));
- });
-});
-<\/script>
-</body></html>`;
-}
-function download(name,content,type){
- const blob=new Blob([content],{type});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-function exportHTML(){
- download("YaKot-App.html",makeAppHTML(),"text/html");
-}
-
-function preview(){
- $("canvas").parentElement.style.display="none";
- document.querySelectorAll(".workspace > .panel").forEach(p=>p.style.display="none");
- const p=$("preview");p.style.display="block";
- p.innerHTML=`<div class="actions">${screens.map((s,i)=>`<button data-go="${i}">${esc(s.name)}</button>`).join("")}</div><div id="previewContent"></div>`;
- p.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showScreen(Number(b.dataset.go)));
- showScreen(current);
-}
-function showScreen(i){
- current=i;
- const c=$("previewContent");
- c.innerHTML=screenHTML(screens[i]);
- c.querySelectorAll("[data-target]").forEach(b=>{
-  b.onclick=()=>{if(b.dataset.target!=="")showScreen(Number(b.dataset.target))};
- });
-}
-function backEditor(){
- $("preview").style.display="none";
- document.querySelectorAll(".workspace > .panel").forEach(p=>p.style.display="block");
- render();
-}
-
-/* Simple ZIP creator: stored ZIP, no external library needed */
-function zipFiles(files){
- const enc=new TextEncoder();
- const crcTable=new Uint32Array(256);
- for(let n=0;n<256;n++){
-  let c=n;
-  for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);
-  crcTable[n]=c>>>0;
- }
- function crc32(data){
-  let c=0xffffffff;
-  for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);
-  return (c^0xffffffff)>>>0;
- }
- function u16(n){return [n&255,(n>>>8)&255]}
- function u32(n){return [n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
- function join(parts){
-  const length=parts.reduce((a,b)=>a+b.length,0);
-  const out=new Uint8Array(length);let offset=0;
-  for(const p of parts){out.set(p,offset);offset+=p.length}
-  return out;
- }
- const local=[],central=[];
- let offset=0;
- for(const file of files){
-  const name=enc.encode(file.name);
-  const data=enc.encode(file.content);
-  const crc=crc32(data);
-  const header=join([
-   new Uint8Array([0x50,0x4b,0x03,0x04]),
-   new Uint8Array(u16(20)),new Uint8Array(u16(0x0800)),
-   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
-   new Uint8Array(u16(0)),new Uint8Array(u32(crc)),
-   new Uint8Array(u32(data.length)),new Uint8Array(u32(data.length)),
-   new Uint8Array(u16(name.length)),new Uint8Array(u16(0)),name
-  ]);
-  local.push(header,data);
-  const ch=join([
-   new Uint8Array([0x50,0x4b,0x01,0x02]),
-   new Uint8Array(u16(20)),new Uint8Array(u16(20)),
-   new Uint8Array(u16(0x0800)),new Uint8Array(u16(0)),
-   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
-   new Uint8Array(u32(crc)),new Uint8Array(u32(data.length)),
-   new Uint8Array(u32(data.length)),new Uint8Array(u16(name.length)),
-   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
-   new Uint8Array(u16(0)),new Uint8Array(u16(0)),
-   new Uint8Array(u32(0)),new Uint8Array(u32(offset)),name
-  ]);
-  central.push(ch);
-  offset+=header.length+data.length;
- }
- const centralData=join(central);
- const end=join([
-  new Uint8Array([0x50,0x4b,0x05,0x06]),
-  new Uint8Array(u16(0)),new Uint8Array(u16(0)),
-  new Uint8Array(u16(files.length)),new Uint8Array(u16(files.length)),
-  new Uint8Array(u32(centralData.length)),new Uint8Array(u32(offset)),
-  new Uint8Array(u16(0))
- ]);
- return new Blob([join(local),centralData,end],{type:"application/zip"});
-}
-
-function buildAndroid(){
- const appName=$("appName").value.trim();
- const pkg=$("packageId").value.trim();
- const version=$("versionName").value.trim();
- const code=Number($("versionCode").value);
- if(!appName||!version||!pkg){
-  alert("App Name, Package ID နဲ့ Version ဖြည့်ပါ။");return;
- }
- if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(pkg)){
-  alert("Package ID ပုံစံ မမှန်ပါ။ ဥပမာ com.yakot.myapp");return;
- }
- if(!Number.isInteger(code)||code<1){
-  alert("Version Code ကို 1 နှင့်အထက် ဖြည့်ပါ။");return;
- }
- const javaPkg=pkg.split(".").join("/");
- const javaSource=`package ${pkg};
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebSettings;
-
-public class MainActivity extends Activity {
- @Override
- protected void onCreate(Bundle savedInstanceState) {
-  super.onCreate(savedInstanceState);
-  WebView web = new WebView(this);
-  WebSettings settings = web.getSettings();
-  settings.setJavaScriptEnabled(true);
-  settings.setDomStorageEnabled(true);
-  web.setWebViewClient(new WebViewClient());
-  setContentView(web);
-  web.loadUrl("file:///android_asset/index.html");
- }
- @Override
- public void onBackPressed() {
-  WebView web = (WebView)findViewById(android.R.id.content).getRootView();
-  super.onBackPressed();
- }
-}`;
-
- const manifest=`<manifest xmlns:android="http://schemas.android.com/apk/res/android">
- <application
-  android:theme="@android:style/Theme.Material.Light.NoActionBar"
-  android:label="${esc(appName)}"
-  android:usesCleartextTraffic="true">
-  <activity
-   android:name=".MainActivity"
-   android:exported="true">
-   <intent-filter>
-    <action android:name="android.intent.action.MAIN"/>
-    <category android:name="android.intent.category.LAUNCHER"/>
-   </intent-filter>
-  </activity>
- </application>
-</manifest>`;
-
- const appGradle=`plugins {
- id 'com.android.application'
-}
-
-android {
- namespace '${pkg}'
- compileSdk 35
-
- defaultConfig {
-  applicationId '${pkg}'
-  minSdk 23
-  targetSdk 35
-  versionCode ${code}
-  versionName '${version}'
- }
-}`;
-
- const settings=`pluginManagement {
- repositories {
-  google()
-  mavenCentral()
-  gradlePluginPortal()
- }
-}
-dependencyResolutionManagement {
- repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
- repositories {
-  google()
-  mavenCentral()
- }
-}
-rootProject.name = 'YaKotApp'
-include ':app'`;
-
- const rootGradle=`plugins {
- id 'com.android.application' version '8.7.3' apply false
-}`;
-
- const gradleProperties=`org.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8
-android.useAndroidX=true`;
-
- const readme=`YAKOT APP BUILDER V7 - ANDROID PROJECT
-
-1. Extract this ZIP.
-2. Open the extracted YaKotAndroid folder in Android Studio.
-3. Wait for Gradle Sync.
-4. Connect an Android device or use an emulator.
-5. Build > Build Bundle(s) / APK(s) > Build APK(s).
-
-IMPORTANT:
-This is an Android WebView project template.
-It is not a compiled APK.
-Internet may be required for the first Gradle sync.
-The project uses Android Gradle Plugin 8.7.3.
-`;
-
- const files=[
- {name:"YaKotAndroid/settings.gradle",content:settings},
- {name:"YaKotAndroid/build.gradle",content:rootGradle},
- {name:"YaKotAndroid/gradle.properties",content:gradleProperties},
- {name:"YaKotAndroid/app/build.gradle",content:appGradle},
- {name:"YaKotAndroid/app/src/main/AndroidManifest.xml",content:manifest},
- {name:"YaKotAndroid/app/src/main/java/"+javaPkg+"/MainActivity.java",content:javaSource},
- {name:"YaKotAndroid/app/src/main/assets/index.html",content:makeAppHTML()},
- {name:"YaKotAndroid/README.txt",content:readme}
- ];
- try{
-  const blob=zipFiles(files);
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download="YaKotAndroid-V7.zip";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-  alert("Android Project ZIP ထုတ်ပြီးပါပြီ။ Downloads ထဲမှာ စစ်ကြည့်ပါ။");
- }catch(e){
-  alert("ZIP ထုတ်မရပါ: "+e.message);
- }
-}
-
-snapshot();
-render();
+  document.getElementById("orderBtn").addEventListener("click",async()=>{
+    const player=document.getElementById("playerId").value.trim();
+    const server=document.getElementById("serverId").value.trim();
+    const payment=document.getElementById("payment").value;
+    const contact=document.getElementById("contact").value.trim();
+    const result=document.getElementById("result");
+    if(!selected){alert("Diamond Package တစ်ခုရွေးပါ။");return;}
+    if(!player||!server||!payment||!contact){alert("Player ID၊ Server ID၊ Payment နဲ့ ဖုန်းနံပါတ် ဖြည့်ပါ။");return;}
+    const order=[
+      "💎 YaKot Myanmar ORDER",
+      "Package: "+selected.diamonds,
+      "Price: "+money(selected.price),
+      "Player ID: "+player,
+      "Server ID: "+server,
+      "Nickname: "+(document.getElementById("nickname").value.trim()||"-"),
+      "Payment: "+payment,
+      "Contact: "+contact,
+      "Note: "+(document.getElementById("note").value.trim()||"-")
+    ].join("\n");
+    const codashopUrl = "https://www.codashop.com/my-mm/mobile-legends";
+    // Open official Codashop in response to the user's button tap.
+    const codashopTab = window.open(codashopUrl, "_blank");
+    try{
+      await navigator.clipboard.writeText(order);
+      result.textContent="Order အချက်အလက်ကို Copy လုပ်ပြီးပါပြီ။ Codashop ကို ဖွင့်ထားပါသည်။\\nCodashop တွင် Player ID / Zone ID နှင့် Package ကို ထပ်စစ်ပြီး Payment အပြီးသတ်ပါ။\\n\\n"+order;
+    }catch(e){
+      result.textContent="Codashop တွင် ဝယ်ယူမှုကို ဆက်လုပ်ပါ။ အောက်ပါအချက်အလက်ကို လိုအပ်သလို Copy လုပ်ထည့်ပါ။\\n\\n"+order+"\\n\\nCodashop Link: "+codashopUrl;
+    }
+    if(!codashopTab){
+      result.textContent += "\\n\\nCodashop မဖွင့်ပါက ဒီလင့်ခ်ကိုနှိပ်ပါ: "+codashopUrl;
+    }
+    result.style.display="block";
+  });
 </script>
 </body>
 </html>
