@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>YaKot App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:Arial,sans-serif;background:#101827;color:#fff}
+.card{max-width:480px;margin:8vh auto;background:#1e293b;padding:28px;border-radius:18px;text-align:center;box-shadow:0 12px 35px #0005}
+h1{color:#55c7ff}
+button{background:#2563eb;color:#fff;border:0;border-radius:9px;padding:13px 22px;font-size:16px}
+#result{margin-top:18px;color:#a7f3d0}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>YaKot App Builder</h1>
+<p>မင်္ဂလာပါ။ သင့်ရဲ့ ပထမဆုံး Cloud APK အောင်မြင်စွာ ဖွင့်ထားပါပြီ။</p>
+<button onclick="hello()">စမ်းသပ်ရန် နှိပ်ပါ</button>
+<div id="result"></div>
+</main>
+<script>
+function hello(){
+  document.getElementById('result').textContent='Hello from YaKot!';
+}
+</script>
+</body>
+</html>
