@@ -1,168 +1,324 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10152b">
-  <title>YaKot Myanmar | MLBB Diamond Top Up</title>
-  <style>
-    :root{--bg:#0b1020;--panel:#151d36;--panel2:#1b2645;--text:#f5f7ff;--muted:#aab4d0;--purple:#8b5cf6;--cyan:#42d9ff;--gold:#ffd166;--line:rgba(255,255,255,.09)}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(circle at 85% 0%,#29205a 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
-    .wrap{max-width:980px;margin:auto;padding:18px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 22px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.3px}
-    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#3b82f6);display:grid;place-items:center;box-shadow:0 8px 25px #6d4bd455}
-    .logo span{font-size:23px}
-    .tag{font-size:12px;color:#d8ccff;border:1px solid #8b5cf655;padding:7px 10px;border-radius:99px}
-    .hero{padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#22204c,#142b4c 65%,#13203c);overflow:hidden;position:relative}
-    .hero:after{content:"💎";position:absolute;right:20px;top:25px;font-size:76px;opacity:.18;transform:rotate(15deg)}
-    .hero h1{font-size:clamp(27px,6vw,42px);line-height:1.15;margin:0 0 10px;max-width:650px}
-    .hero p{color:#d0d8f1;margin:0;max-width:570px;line-height:1.65}
-    .section-title{font-size:19px;margin:25px 0 13px}
-    .packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .pack{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:15px;text-align:left;color:var(--text);cursor:pointer;transition:.18s;min-height:112px}
-    .pack:hover{border-color:#8b5cf6}
-    .pack.selected{border:2px solid var(--cyan);background:linear-gradient(145deg,#202b50,#202047);box-shadow:0 0 0 3px #42d9ff18}
-    .diamonds{font-size:20px;font-weight:850}
-    .bonus{font-size:12px;color:var(--gold);margin-top:5px}
-    .price{font-size:15px;color:#d9e3ff;margin-top:10px}
-    .form-card{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
-    label{display:block;font-size:13px;color:#d5dcf1;margin:14px 0 7px}
-    input,select,textarea{width:100%;border:1px solid #354263;background:#0e1630;color:white;border-radius:12px;padding:13px;font:inherit;outline:none}
-    input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .summary{background:#0e1630;border:1px dashed #53628c;border-radius:14px;padding:14px;margin-top:18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-    .summary small{display:block;color:var(--muted);margin-bottom:4px}
-    .total{font-weight:900;font-size:20px;color:var(--gold)}
-    .submit{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#426bff);color:white;font-weight:850;font-size:16px;cursor:pointer}
-    .submit:active{transform:scale(.99)}
-    .notice{color:var(--muted);font-size:12px;line-height:1.6;margin:12px 2px 0}
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-    .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13px;color:#dbe3fa;line-height:1.5}
-    .step b{display:block;color:var(--cyan);font-size:18px;margin-bottom:5px}
-    footer{text-align:center;color:#8994b3;font-size:12px;padding:25px 0 10px}
-    #result{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#12352f;border:1px solid #2c8c72;color:#d8fff2;white-space:pre-wrap;font-size:13px;line-height:1.6}
-    @media(min-width:650px){.packages{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:25px}.hero{padding:34px}.form-card{padding:24px}}
-    @media(max-width:420px){.grid2{grid-template-columns:1fr}.tag{font-size:10px}.steps{grid-template-columns:1fr}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YaKauk - အကြွေးစာရင်း</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #111315;
+            color: #f3f4f6;
+            padding: 15px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        /* Header & Logo */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #4ade80;
+            background-color: #1a1d20;
+        }
+        .header-text h1 {
+            font-size: 24px;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+        .header-text h1 span {
+            color: #4ade80;
+        }
+        .header-text p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* Summary Cards */
+        .summary-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .card {
+            flex: 1;
+            background: #1c1f24;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #2d3139;
+            text-align: center;
+        }
+        .card h3 {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }
+        .card p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .receivable p { color: #4ade80; }
+        .payable p { color: #f87171; }
+
+        /* Form Box */
+        .form-box {
+            background: #1c1f24;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #2d3139;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px;
+            background-color: #111315;
+            border: 1px solid #374151;
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4ade80;
+        }
+        button.add-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #22c55e, #4ade80);
+            color: #052e16;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        button.add-btn:active {
+            opacity: 0.9;
+        }
+
+        /* Search Bar */
+        .search-box {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .search-box input {
+            padding-left: 36px;
+            background-color: #1c1f24;
+            border: 1px solid #2d3139;
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        /* Debt List */
+        .list-header {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #d1d5db;
+            display: flex;
+            justify-content: space-between;
+        }
+        .debt-item {
+            background: #1c1f24;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #2d3139;
+            border-left: 5px solid #666;
+        }
+        .debt-item.type-receive { border-left-color: #4ade80; }
+        .debt-item.type-pay { border-left-color: #f87171; }
+        
+        .debt-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        .debt-info h4 {
+            font-size: 16px;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+        .debt-info span {
+            font-size: 12px;
+            color: #9ca3af;
+            display: block;
+        }
+        .debt-amount {
+            font-weight: bold;
+            font-size: 16px;
+            text-align: right;
+        }
+        .original-amt {
+            font-size: 11px;
+            color: #9ca3af;
+            display: block;
+            font-weight: normal;
+        }
+
+        /* Action Buttons */
+        .debt-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            border-top: 1px solid #2d3139;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        .btn-partial {
+            background: rgba(74, 222, 128, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-del {
+            background: rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .empty-msg {
+            text-align: center;
+            color: #6b7280;
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><div class="logo"><span>💎</span></div><span>YaKot Myanmar</span></div>
-    <div class="tag">MLBB TOP UP</div>
-  </header>
 
-  <section class="hero">
-    <h1>Mobile Legends<br>Diamond Top Up</h1>
-    <p>သင့် MLBB အကောင့်အတွက် Diamond Package ရွေးပြီး Order တင်နိုင်ပါပြီ။ Package နဲ့ Player ID ကို သေချာစစ်ဆေးပါ။</p>
-  </section>
-
-  <h2 class="section-title">💎 Diamond Package ရွေးပါ</h2>
-  <div class="packages" id="packages"></div>
-
-  <section class="form-card">
-    <h2 style="margin:0;font-size:19px">🧾 Order အချက်အလက်</h2>
-    <div class="grid2">
-      <div><label for="playerId">Player ID</label><input id="playerId" inputmode="numeric" placeholder="ဥပမာ - 123456789"></div>
-      <div><label for="serverId">Zone / Server ID</label><input id="serverId" inputmode="numeric" placeholder="ဥပမာ - 1234"></div>
+<div class="container">
+    <!-- Header with Logo -->
+    <div class="header">
+        <img src="logo.png" alt="YaKauk" class="logo-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23111%22/><text x=%2250%%22 y=%2262%%22 font-size=%2250%22 fill=%22%234ade80%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22>ရ</text></svg>'">
+        <div class="header-text">
+            <h1>Ya<span>Kauk</span></h1>
+            <p>အကြွေးစာရင်း မှတ်တမ်း</p>
+        </div>
     </div>
-    <label for="nickname">Game Nickname (ရှိလျှင်)</label>
-    <input id="nickname" placeholder="MLBB နာမည်">
-    <label for="payment">ငွေပေးချေမည့်နည်းလမ်း</label>
-    <select id="payment">
-      <option value="">ရွေးချယ်ပါ</option>
-      <option value="Codashop Myanmar">Codashop Myanmar (Official Website)</option>
-    </select>
-    <p class="notice" style="margin-top:7px">တရားဝင်ဝယ်ယူရန်: <a href="https://www.codashop.com/my-mm/mobile-legends" target="_blank" rel="noopener" style="color:#42d9ff">Codashop Myanmar – Mobile Legends</a></p>
-    <label for="contact">ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label>
-    <input id="contact" inputmode="tel" placeholder="09xxxxxxxxx">
-    <label for="note">မှတ်ချက် (မဖြစ်မနေမဟုတ်ပါ)</label>
-    <textarea id="note" rows="2" placeholder="ထပ်မံပြောလိုသည်များ..."></textarea>
 
-    <div class="summary">
-      <div><small>ရွေးထားသော Package</small><strong id="chosen">မရွေးရသေးပါ</strong></div>
-      <div style="text-align:right"><small>ကျသင့်ငွေ</small><div class="total" id="total">0 MMK</div></div>
+    <!-- Summary Cards -->
+    <div class="summary-box">
+        <div class="card receivable">
+            <h3>ရရန်ရှိ (ကျန်ငွေ)</h3>
+            <p id="total-receive">0 ကျပ်</p>
+        </div>
+        <div class="card payable">
+            <h3>ပေးရန်ရှိ (ကျန်ငွေ)</h3>
+            <p id="total-pay">0 ကျပ်</p>
+        </div>
     </div>
-    <button class="submit" id="orderBtn">CODASHOP မှာ ငွေချေမယ်</button>
-    <div id="result"></div>
-    <p class="notice">ငွေပေးချေမှုကို Codashop Myanmar ၏ တရားဝင် Website တွင်သာ အပြီးသတ်ပါမည်။ ဤ App သည် Codashop checkout ကို တိုက်ရိုက်မထိန်းချုပ်နိုင်ပါ။ Codashop ဖွင့်ပြီးနောက် Player ID၊ Zone ID နှင့် Diamond Package ကို ထပ်မံစစ်ဆေးရွေးချယ်ပါ။ ဈေးနှုန်းများ ပြောင်းလဲနိုင်သဖြင့် Codashop တွင်ပြထားသော နောက်ဆုံးဈေးနှုန်းကိုသာ အတည်ယူပါ။</p>
-  </section>
 
-  <h2 class="section-title">Order တင်နည်း</h2>
-  <div class="steps">
-    <div class="step"><b>01</b>Diamond Package ရွေးပါ။</div>
-    <div class="step"><b>02</b>Player ID / Server ID ဖြည့်ပါ။</div>
-    <div class="step"><b>03</b>Order အချက်အလက်ကို Copy ယူပြီး ဆိုင် Admin ထံပို့ပါ။</div>
-  </div>
-  <footer>© 2026 YaKot Myanmar · MLBB Diamond Top-up Store Demo.<br>Mobile Legends: Bang Bang သည် ၎င်း၏ သက်ဆိုင်ရာပိုင်ရှင်၏ ကုန်အမှတ်တံဆိပ်ဖြစ်သည်။</footer>
+    <!-- Add New Debt Form -->
+    <div class="form-box">
+        <div class="form-group">
+            <select id="type">
+                <option value="receive">ရရန်ရှိ (သူများဆီက ရမှာ)</option>
+                <option value="pay">ပေးရန်ရှိ (ကိုယ်က ပြန်ပေးရမှာ)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <input type="text" id="name" placeholder="အမည် (ဥပမာ - ကိုအောင်)" required>
+        </div>
+        <div class="form-group">
+            <input type="number" id="amount" placeholder="ငွေပမာဏ (ကျပ်)" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="note" placeholder="မှတ်ချက် (ဥပမာ - ဆိုင်ကယ်ဖိုး)">
+        </div>
+        <button class="add-btn" onclick="addDebt()">+ စာရင်းအသစ်သွင်းမည်</button>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="နာမည် သို့မဟုတ် မှတ်ချက်ဖြင့် ရှာရန်..." oninput="renderDebts()">
+    </div>
+
+    <!-- Debt List -->
+    <div class="list-header">
+        <span>စာရင်းမှတ်တမ်းများ</span>
+        <span id="item-count" style="font-weight: normal; font-size: 13px; color: #9ca3af;"></span>
+    </div>
+    <div id="debt-list"></div>
 </div>
-<script>
-  // Codashop Myanmar တွင် လက်ရှိဖော်ပြထားသော package ဥပမာများ။
-  // ဈေးနှုန်းများ ပြောင်းလဲနိုင်သဖြင့် ငွေမချေမီ Codashop တွင် ပြန်စစ်ပါ။
-  const products = [
-    {id:1,diamonds:"12 Diamonds",price:1095,bonus:"11 + 1 Bonus"},
-    {id:2,diamonds:"21 Diamonds",price:1905,bonus:"19 + 2 Bonus"},
-    {id:3,diamonds:"29 Diamonds",price:2624,bonus:"26 + 3 Bonus"},
-    {id:4,diamonds:"41 Diamonds",price:3705,bonus:"37 + 4 Bonus"},
-    {id:5,diamonds:"202 Diamonds",price:18095,bonus:"184 + 18 Bonus"},
-    {id:6,diamonds:"404 Diamonds",price:36048,bonus:"367 + 37 Bonus"},
-    {id:7,diamonds:"829 Diamonds",price:73810,bonus:"734 + 95 Bonus"},
-    {id:8,diamonds:"2157 Diamonds",price:189524,bonus:"1833 + 324 Bonus"},
-    {id:9,diamonds:"3489 Diamonds",price:304762,bonus:"2932 + 557 Bonus"}
-  ];
-  let selected = null;
-  const money = n => new Intl.NumberFormat("en-US").format(n) + " MMK";
-  const list = document.getElementById("packages");
-  products.forEach(p=>{
-    const b=document.createElement("button");
-    b.className="pack";
-    b.type="button";
-    b.innerHTML=`<div class="diamonds">💎 ${p.diamonds}</div><div class="bonus">${p.bonus}</div><div class="price">${money(p.price)}</div>`;
-    b.addEventListener("click",()=>{
-      selected=p;
-      document.querySelectorAll(".pack").forEach(x=>x.classList.remove("selected"));
-      b.classList.add("selected");
-      document.getElementById("chosen").textContent=p.diamonds;
-      document.getElementById("total").textContent=money(p.price);
-    });
-    list.appendChild(b);
-  });
 
-  document.getElementById("orderBtn").addEventListener("click",async()=>{
-    const player=document.getElementById("playerId").value.trim();
-    const server=document.getElementById("serverId").value.trim();
-    const payment=document.getElementById("payment").value;
-    const contact=document.getElementById("contact").value.trim();
-    const result=document.getElementById("result");
-    if(!selected){alert("Diamond Package တစ်ခုရွေးပါ။");return;}
-    if(!player||!server||!payment||!contact){alert("Player ID၊ Server ID၊ Payment နဲ့ ဖုန်းနံပါတ် ဖြည့်ပါ။");return;}
-    const order=[
-      "💎 YaKot Myanmar ORDER",
-      "Package: "+selected.diamonds,
-      "Price: "+money(selected.price),
-      "Player ID: "+player,
-      "Server ID: "+server,
-      "Nickname: "+(document.getElementById("nickname").value.trim()||"-"),
-      "Payment: "+payment,
-      "Contact: "+contact,
-      "Note: "+(document.getElementById("note").value.trim()||"-")
-    ].join("\n");
-    const codashopUrl = "https://www.codashop.com/my-mm/mobile-legends";
-    // Open official Codashop in response to the user's button tap.
-    const codashopTab = window.open(codashopUrl, "_blank");
-    try{
-      await navigator.clipboard.writeText(order);
-      result.textContent="Order အချက်အလက်ကို Copy လုပ်ပြီးပါပြီ။ Codashop ကို ဖွင့်ထားပါသည်။\\nCodashop တွင် Player ID / Zone ID နှင့် Package ကို ထပ်စစ်ပြီး Payment အပြီးသတ်ပါ။\\n\\n"+order;
-    }catch(e){
-      result.textContent="Codashop တွင် ဝယ်ယူမှုကို ဆက်လုပ်ပါ။ အောက်ပါအချက်အလက်ကို လိုအပ်သလို Copy လုပ်ထည့်ပါ။\\n\\n"+order+"\\n\\nCodashop Link: "+codashopUrl;
-    }
-    if(!codashopTab){
-      result.textContent += "\\n\\nCodashop မဖွင့်ပါက ဒီလင့်ခ်ကိုနှိပ်ပါ: "+codashopUrl;
-    }
-    result.style.display="block";
-  });
-</script>
-</body>
-</html>
+<script>
+    let debts = JSON.parse(localStorage.getItem('yakaukDebts')) || [];
+
+    function renderDebts() {
+        const list = document.getElementById('debt-list');
+        const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+        list.innerHTML = '';
+
+        let totalReceive = 0;
+        let totalPay = 0;
+        let visibleCount = 0;
+
+        debts.forEach((item, index) => {
+            if (item.type === 'receive') {
+                totalReceive += Number(item.amount);
+            } else {
+                totalPay += Number(item.amount);
+            }
+
+            // Search Filter စစ်ဆေးခြင်း
+            const matchName = item.name.toLowerCase().includes(searchQuery);
+            const matchNote = item.note && item.note.toLowerCase().includes(searchQuery);
+            
+            if (searchQuery && !matchName && !matchNote) {
+                return;
+            }
+
+            visibleCount++;
+            const div = document.createElement('div');
+            div.className = `debt-item type-${item.type}`;
+            
+            const originalInfo = (item.originalAmount && item.originalAmount > item.amount) 
+                ? `<span class="original-amt">မူရင်း: ${Number(item.originalAmount).toLocaleString()} ကျပ်</span>` 
+                : '';
+
+            div.innerHTML = `
+                <div class="debt-top">
+                    <div class="debt-info">
+                        <h4>${item.name}</h4>
+                        <span>${item.note ? item.note + ' • ' : ''}${item.date}</span>
+                    </div>
+                    <div class="debt-amount" style="color: ${item.type === 'receive' ? '#4ade80' : '#f87171'}">
+                        ${Number(item.amount).toLocaleString()} ကျပ်
+                        ${originalInfo}
+                    </div>
